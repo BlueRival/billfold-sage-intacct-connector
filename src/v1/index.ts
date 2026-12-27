@@ -11,6 +11,8 @@ import {
   CONTACT,
   CREDIT,
   ITEM,
+  JOURNAL_ENTRY,
+  LEDGER_LINE,
   OWED,
   PAID,
   TAX_RATE,
@@ -21,12 +23,17 @@ import { classify } from './classify';
 import { company } from './company';
 import { contacts } from './contact';
 import { items } from './item';
+import { journalEntries } from './journal';
+import { ledger } from './ledger';
 import { billPayments } from './paid';
 import { bills, vendorCredits } from './payable';
 import { creditNotes, invoices } from './receivable';
 import { payments } from './received';
 import { taxRates } from './tax';
 import { trackingCategories, trackingOptions } from './tracking';
+
+// Core computes the reports. The API makes its own only as files.
+const ACCRUAL = { basis: ['accrual'] } as const;
 
 const CAPABILITIES: Adapter['capabilities'] = {
   // A customer and a vendor are two records.
@@ -45,8 +52,17 @@ const CAPABILITIES: Adapter['capabilities'] = {
     bill: OWED,
     vendor_credit: CREDIT,
     bill_payment: PAID,
+    journal_entry: JOURNAL_ENTRY,
+    ledger_line: LEDGER_LINE,
   },
-  reports: {},
+  reports: {
+    trial_balance: ACCRUAL,
+    profit_and_loss: ACCRUAL,
+    balance_sheet: ACCRUAL,
+    general_ledger: ACCRUAL,
+    aged_receivables: ACCRUAL,
+    aged_payables: ACCRUAL,
+  },
 };
 
 const LIMITS: Adapter['limits'] = [
@@ -72,5 +88,7 @@ export const adapterOf = (): Adapter => ({
     bill: bills,
     vendor_credit: vendorCredits,
     bill_payment: billPayments,
+    journal_entry: journalEntries,
   },
+  ledger,
 });

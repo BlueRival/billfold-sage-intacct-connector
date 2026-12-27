@@ -20,7 +20,10 @@ to get it as text.
 - An advance is a payment with the id `advance:<key>`, and a payment has the id `payment:<key>`. Drafts are not read. A credit
   that is used in a payment is an allocation of the credit and not of the payment.
 - A payment names its bank account by id. The ledger account is found in the checking, savings and card accounts, in this order.
-- Reports are computed by core from ledger lines.
+- Reports are computed by core from ledger lines, since the API makes its own only as files. The ledger lines are the journal entry
+  lines of the journals and adjustment journals of the accrual book.
+- Journal entries are those of the module `2.GL`. A reversed entry stays posted, since its reversal is a second entry with a date
+  of its own.
 
 ## Not settled: each needs a real company
 
@@ -47,3 +50,7 @@ to get it as text.
     manual says only that adjustments "increase or decrease the amount you owe".
 15. Which states of a payment to a vendor are in the ledger. The connector takes `confirmed`, `delivered` and `quickDelivery`.
 16. How the use of a bill below zero for another bill is in the payment details. The connector takes `inlineBill`.
+17. Whether the journal entry lines hold what the other modules post, one line for each line of a document or one for a whole
+    day. The manual names the "module from which the journal entry originates".
+18. Whether lines can be filtered by `journalEntry.glJournal.key`, which is the owner of an owner.
+19. How the tax of a journal entry is posted, on top of the line or in it.

@@ -225,3 +225,57 @@ export const PAID = {
     ['version'],
   ),
 } as const;
+
+export const JOURNAL_ENTRY = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'createdAt',
+      'updatedAt',
+      'number',
+      'date',
+      'currency',
+      'exchangeRate',
+      'memo',
+      'status',
+      'lines',
+      'lines.id',
+      'lines.accountId',
+      'lines.side',
+      'lines.amount',
+      'lines.description',
+      'lines.contactId',
+      'lines.tracking',
+      'lines.tracking.categoryId',
+      'lines.tracking.optionId',
+    ],
+    ['version', 'lines.taxRateId', 'lines.taxAmount'],
+  ),
+} as const;
+
+export const LEDGER_LINE = {
+  operations: ['list'],
+  ...READS,
+  // It is asked for by its date.
+  modifiedSince: 'none',
+  fields: readOnly(
+    [
+      'id',
+      'sourceType',
+      'sourceId',
+      'date',
+      'accountId',
+      'side',
+      'amount',
+      'currency',
+      'homeAmount',
+      'description',
+      'contactId',
+      'tracking',
+      'tracking.categoryId',
+      'tracking.optionId',
+    ],
+    [],
+  ),
+} as const;

@@ -25,7 +25,7 @@ real company. It is released once it has passed the client suite of Billfold the
 
 ## Known gaps
 
-- Nothing is written yet, and journal entries, ledger lines and reports are not read yet.
+- Nothing is written yet.
 - One sign-in reaches one company, at its top level. The records of every entity of the company are read together.
 - Contacts are the customers and the vendors, each as a contact of its own. A customer or vendor that takes no new
   transactions is archived.
@@ -38,6 +38,11 @@ real company. It is released once it has passed the client suite of Billfold the
   lines of all have an amount, and no quantity or price.
 - An advance is read as a payment. Payments that are drafts or wait for approval are not read. What is left of a payment that was more
   than its documents stays unallocated, also after it was used later.
+- Reports are computed from the ledger lines of the accrual book. Books for tax or for another standard are left out. A company
+  whose entities keep their books in different currencies has no ledger here.
+- A ledger line names its journal entry only when a person made the entry. The lines that other modules post have the source
+  `other`.
+- A journal entry with lines in several currencies is read in the currency of the company. The tax of its lines is not read.
 - The company is read without its country and time zone, since Sage Intacct gives names for them and no codes. A company with
   its own accounting periods is refused.
 

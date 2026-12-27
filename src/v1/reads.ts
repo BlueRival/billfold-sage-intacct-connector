@@ -10,7 +10,7 @@
 // It says every field can be filtered on, except those that can only be written, hold a list or are
 // deprecated, and audit.modifiedDateTime is none of these. No real company has confirmed it yet.
 
-import type { ListQuery } from '@billfold/server';
+import type { ListQuery, Page } from '@billfold/server';
 import {
   createError,
   decodeCursor,
@@ -50,7 +50,7 @@ interface Asked {
   readonly filters: readonly Filter[];
 }
 
-interface Page<V> {
+export interface Found<V> {
   readonly records: readonly V[];
   readonly next: number | undefined;
 }
@@ -71,11 +71,11 @@ const queryOf = <V>(
 });
 
 /** One page of an object. */
-async function pageOf<V>(
+export async function pageOf<V>(
   ctx: CallContext,
   source: Source<V>,
   asked: Asked,
-): Promise<Result<Page<V>>> {
+): Promise<Result<Found<V>>> {
   const answer = z.object({
     'ia::result': z.array(source.schema).readonly(),
     'ia::meta': z.object({ next: z.int().nullish() }),
@@ -101,7 +101,7 @@ export async function allOf<V>(
   const records: V[] = [];
   let start: number | undefined = 1;
   while (start !== undefined) {
-    const page: Result<Page<V>> = await pageOf(ctx, source, {
+    const page: Result<Found<V>> = await pageOf(ctx, source, {
       start,
       size: MOST,
       filters,
@@ -116,7 +116,7 @@ export async function allOf<V>(
 }
 
 /** The mapped records, or a failure when one of them could not be mapped. */
-function mapped<R>(records: readonly Mapped<R>[]): Result<readonly R[]> {
+export function mapped<R>(records: readonly Mapped<R>[]): Result<readonly R[]> {
   const all = records.flatMap(one => (one === undefined ? [] : [one]));
   return all.length === records.length
     ? ok(all)
@@ -154,13 +154,16 @@ export const each =
   async (_ctx, records) =>
     await Promise.resolve(ok(records.map(record => map(record))));
 
+/** What every list can be asked: where to go on, and how many records it wants. */
+type Paged = Pick<ListQuery, 'cursor' | 'pageSize'>;
+
 /** One object as a part of a list, without the shape of its own records. */
-export interface Part<R> {
+export interface Part<R, Q extends Paged = ListQuery> {
   readonly read: (
     ctx: CallContext,
-    query: ListQuery,
+    query: Q,
     start: number,
-  ) => Promise<Result<Page<R>>>;
+  ) => Promise<Result<Found<R>>>;
 }
 
 const PAGE = 100;
@@ -217,7 +220,9 @@ export type Reads<R> = Required<
 
 /** The list of one object, or of several after each other. */
 export const listOf =
-  <R>(parts: readonly Part<R>[]): Reads<R>['list'] =>
+  <R, Q extends Paged = ListQuery>(
+    parts: readonly Part<R, Q>[],
+  ): ((ctx: CallContext, query: Q) => Promise<Result<Page<R>>>) =>
   async (ctx, query) => {
     const at =
       query.cursor === undefined

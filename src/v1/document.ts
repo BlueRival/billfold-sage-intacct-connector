@@ -39,12 +39,17 @@ export const META = {
   modified: 'audit.modifiedDateTime',
 } as const;
 
-export const DIMENSIONS = {
-  item: 'dimensions.item.key',
+/** The dimensions that are read as tracking. */
+export const TRACKED = {
   department: 'dimensions.department.key',
   location: 'dimensions.location.key',
   class: 'dimensions.class.key',
   project: 'dimensions.project.key',
+} as const;
+
+export const DIMENSIONS = {
+  ...TRACKED,
+  item: 'dimensions.item.key',
 } as const;
 
 const inKeys = (

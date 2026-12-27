@@ -1,0 +1,103 @@
+// What this adapter can do with each type of record, in the unified model's terms.
+// The reasons for each field are in the header of its handler.
+
+import type { FieldCapability } from '@billfold/server';
+
+const READ = {
+  read: true,
+  create: 'unsupported',
+  update: 'unsupported',
+} as const;
+
+const UNREAD = { ...READ, read: false } as const;
+
+/** Fields that are read and never written, apart from those that are never filled. */
+function readOnly(
+  read: readonly string[],
+  unread: readonly string[],
+): Readonly<Record<string, FieldCapability>> {
+  return Object.fromEntries([
+    ...read.map((name): [string, FieldCapability] => [name, READ]),
+    ...unread.map((name): [string, FieldCapability] => [name, UNREAD]),
+  ]);
+}
+
+const READS = {
+  createModes: [],
+  // The manual does not say that every change of a record moves its time.
+  modifiedSince: 'best_effort',
+  optimisticConcurrency: false,
+} as const;
+
+export const ACCOUNT = {
+  ...READS,
+  fields: readOnly(
+    ['id', 'status', 'code', 'name', 'type', 'createdAt', 'updatedAt'],
+    ['version', 'description', 'currency', 'parentId', 'taxRateId'],
+  ),
+} as const;
+
+export const ITEM = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'status',
+      'code',
+      'name',
+      'description',
+      'type',
+      'sales',
+      'sales.unitPrice',
+      'sales.description',
+      'purchase',
+      'purchase.unitPrice',
+      'purchase.description',
+      'quantityOnHand',
+      'createdAt',
+      'updatedAt',
+    ],
+    [
+      'version',
+      'sales.accountId',
+      'sales.taxRateId',
+      'purchase.accountId',
+      'purchase.taxRateId',
+    ],
+  ),
+} as const;
+
+export const CONTACT = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'status',
+      'name',
+      'isCustomer',
+      'isVendor',
+      'companyName',
+      'firstName',
+      'lastName',
+      'email',
+      'phone',
+      'website',
+      'taxNumber',
+      'currency',
+      'accountNumber',
+      'addresses',
+      'addresses.kind',
+      'addresses.line1',
+      'addresses.line2',
+      'addresses.line3',
+      'addresses.city',
+      'addresses.region',
+      'addresses.postalCode',
+      'addresses.country',
+      'addresses.countryCode',
+      'createdAt',
+      'updatedAt',
+    ],
+    ['version'],
+  ),
+} as const;

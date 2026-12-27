@@ -1,0 +1,61 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "list",
+  "complete": true,
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "11",
+          "audit.createdDateTime": "2026-01-02T09:30:00Z",
+          "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+          "id": "1000",
+          "name": "Checking",
+          "status": "active",
+          "accountType": "balanceSheet",
+          "normalBalance": "debit",
+          "closingType": "nonClosingAccount",
+          "alternativeGLAccount": "none",
+          "category": null
+        },
+        {
+          "key": "12",
+          "audit.createdDateTime": "2026-01-02T09:30:00Z",
+          "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+          "id": "1200",
+          "name": "Accounts Receivable",
+          "status": "active",
+          "accountType": "balanceSheet",
+          "normalBalance": "debit",
+          "closingType": "nonClosingAccount",
+          "alternativeGLAccount": "receivablesAccount",
+          "category": null
+        },
+        {
+          "key": "13",
+          "audit.createdDateTime": "2026-01-02T09:30:00Z",
+          "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+          "id": "4000",
+          "name": "Sales",
+          "status": "active",
+          "accountType": "incomeStatement",
+          "normalBalance": "credit",
+          "closingType": "closingAccount",
+          "alternativeGLAccount": "none",
+          "category": null
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 3,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

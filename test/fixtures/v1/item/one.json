@@ -1,0 +1,37 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "get",
+  "id": "5",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "5",
+          "audit.createdDateTime": "2026-01-02T09:30:00Z",
+          "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+          "id": "FLOUR-25",
+          "name": "Flour, 25 kg",
+          "status": "active",
+          "itemType": "inventory",
+          "extendedDescription": "Strong white flour",
+          "poDescription": "Flour from the mill",
+          "soDescription": "Flour, one bag",
+          "quantityOnHand": "4",
+          "sales.basePrice": "30.00",
+          "purchasing.standardCost": "18.50"
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

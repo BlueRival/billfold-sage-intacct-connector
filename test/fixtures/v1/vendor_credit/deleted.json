@@ -4,7 +4,7 @@
   "id": "adjustment:388",
   "request": "",
   "response": {
-    "status": 200,
+    "status": 204,
     "headers": {},
     "body": ""
   }

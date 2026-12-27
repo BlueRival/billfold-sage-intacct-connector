@@ -4,7 +4,7 @@
   "id": "9",
   "request": "",
   "response": {
-    "status": 200,
+    "status": 204,
     "headers": {},
     "body": ""
   }

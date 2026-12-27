@@ -121,6 +121,18 @@ describe('a new document', () => {
     ['a contact without a key', { contactId: 'customer:x' }, [], 'rejected'],
     ['an unknown contact', {}, [pageOf([])], 'rejected'],
     ['no answer for the contact', {}, [DOWN], 'unavailable'],
+    [
+      'a rate and no tax',
+      { ...taxed('sales:2'), taxMode: 'none' },
+      [CONTACT],
+      'unsupported',
+    ],
+    [
+      'a tax amount without a rate',
+      { lines: [{ ...LINE, taxAmount: 5 }] },
+      [CONTACT],
+      'unsupported',
+    ],
     ['a rate for bills', taxed('purchases:2'), [CONTACT], 'rejected'],
     ['an unknown rate', taxed('sales:2'), [CONTACT, pageOf([])], 'rejected'],
     [

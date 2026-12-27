@@ -1,0 +1,102 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "update",
+  "id": "sales:31",
+  "input": {
+    "ratePercent": "2",
+    "status": "archived",
+    "reportedLikeId": "sales:20"
+  },
+  "request": {
+    "taxPercent": 2,
+    "status": "inactive",
+    "taxUniqueId": "GB.ECOutput_GB.ExemptGB.VAT",
+    "taxRate": "standard",
+    "amountToTax": "fullAmount",
+    "reverseCharge": false,
+    "useExpenseAccount": false,
+    "accountLabel": {
+      "key": "14"
+    },
+    "taxAuthority": {
+      "key": "24"
+    },
+    "salesGLAccount": {
+      "key": "57"
+    },
+    "taxSolution": {
+      "key": "1"
+    }
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "taxUniqueId": "GB.ECOutput_GB.ExemptGB.VAT",
+            "taxRate": "standard",
+            "amountToTax": "fullAmount",
+            "reverseCharge": false,
+            "germanTaxDetailKey": null,
+            "useExpenseAccount": false,
+            "accountLabel.key": "14",
+            "taxAuthority.key": "24",
+            "salesGLAccount.key": "57",
+            "taxSolution.key": "1"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": {
+          "key": "31",
+          "id": "City tax"
+        },
+        "ia::meta": {
+          "totalCount": 1
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "31",
+          "audit.createdDateTime": "2026-01-02T09:30:00Z",
+          "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+          "id": "City tax",
+          "status": "inactive",
+          "taxPercent": 2
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

@@ -180,17 +180,26 @@ export const CONTACT = {
 
 export const TAX_RATE = {
   ...READS,
-  fields: readOnly(
+  ...KEYED,
+  fields: written(
+    readOnly(
+      [
+        'id',
+        'status',
+        'name',
+        'ratePercent',
+        'appliesTo',
+        'createdAt',
+        'updatedAt',
+      ],
+      ['version', 'code', 'reportedLikeId'],
+    ),
     [
-      'id',
-      'status',
-      'name',
-      'ratePercent',
-      'appliesTo',
-      'createdAt',
-      'updatedAt',
+      ['status', ON_UPDATE],
+      ['name', ON_CREATE],
+      ['ratePercent', NEEDED],
+      ['reportedLikeId', { ...NEEDED, read: false }],
     ],
-    ['version', 'code', 'reportedLikeId'],
   ),
 } as const;
 

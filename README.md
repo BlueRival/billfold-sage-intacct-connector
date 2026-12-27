@@ -76,6 +76,8 @@ if (started.ok) {
   of the day after it when that is later.
 - A new account has one of six types: current asset, current liability, receivable, payable, income or expense. For income and
   expense, the company must have exactly one account that the year closes into.
+- A new tax rate names one that is there already, and is reported where that one is. It is for sales or for purchases, as that one
+  is. Its name stays.
 - A new item is not counted in stock. A new contact is a customer or a vendor, with one billing address at most.
 - The code of an account or an item, and the account number of a contact, are set when it is made and stay.
 - One sign-in reaches one company, at its top level. The records of every entity of the company are read together.

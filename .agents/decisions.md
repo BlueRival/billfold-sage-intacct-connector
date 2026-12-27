@@ -23,6 +23,8 @@ to get it as text.
 - A refund is a customer refund, with an allocation for each credit and each advance in its details. An overpayment in them has no
   way back to its payment, so it is `unallocated`. The definitions have no refund of a vendor, so `vendor_refund` is absent.
 - A new refund goes to the contact that the customer is billed at, else to the customer's own, since the API wants one.
+- A new tax rate takes its place in the tax return, its ledger account and its side from the rate that `reportedLikeId` names, so
+  that field is required. The limits of that rate are not taken. The name is the `id` of a tax detail, which a change does not take.
 - A phone number that is missing is read from the second number or the mobile number, and the tax id of a vendor from its
   person. So clearing one clears each of them.
 - New addresses are refused for a contact that is billed or paid at another person than its default one, also when that address is
@@ -79,3 +81,5 @@ to get it as text.
     do not list.
 30. Whether a new customer refund is posted at once with the state `posted`, and whether its total comes from its details. The
     example gives `baseCurrency.refundAmount` too.
+31. How many decimals of `taxPercent` are kept, whether a tax detail that the system made or that a document uses can be changed or
+    deleted, and whether two tax details can have the same `taxUniqueId`.

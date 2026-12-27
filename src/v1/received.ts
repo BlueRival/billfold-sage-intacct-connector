@@ -3,11 +3,15 @@
 // the day on which the invoice was fully paid.
 
 import { Payment } from '@billfold/server';
+import type { HandlerOf } from '@billfold/server/connector';
 import { META } from './document';
+import { given } from './map/body';
+import { refTo } from './map/document-body';
 import { Paid } from './map/payment';
 import { namedSource } from './named';
 import { paymentsOf } from './payment';
 import type { PaidKind } from './payment';
+import type { PaidShape } from './payment-writes';
 import { receivableUses } from './use';
 
 const PAYMENT: PaidKind = {
@@ -32,6 +36,7 @@ const PAYMENT: PaidKind = {
   states: ['complete', 'reconciled', 'reversed', 'reversal'],
   uses: receivableUses('arPayment.key', 'txnCurrency.paymentAmount'),
   role: { name: 'payment', contact: 'customer', document: 'invoice' },
+  reversal: 'reversedDate',
 };
 
 const ADVANCE: PaidKind = {
@@ -64,6 +69,36 @@ const ADVANCE: PaidKind = {
   ],
   uses: receivableUses('postedAdvance.key', 'txnCurrency.postedAdvanceAmount'),
   role: { name: 'advance', contact: 'customer', document: 'invoice' },
+  reversal: 'reversedDate',
 };
 
-export const payments = paymentsOf([PAYMENT, ADVANCE], Payment);
+const NEW: PaidShape = {
+  head: head =>
+    given({
+      customer: { id: head.contact },
+      financialEntity: refTo('id', head.bank),
+      undepositedGLAccount: refTo('id', head.account),
+      paymentMethod: 'eft',
+      documentNumber: head.reference,
+      description: head.memo,
+      paymentSummary: { receiptDate: head.date },
+      txnCurrency: { currency: head.currency },
+      overPaymentAmount: head.over,
+      paymentDetails: head.details,
+      state: 'complete',
+    }),
+  details: {
+    documents: { invoice: 'arInvoice', adjustment: 'positiveAdjustment' },
+    credits: {
+      invoice: { field: 'negativeInvoice', amount: 'negativeInvoiceAmount' },
+      adjustment: { field: 'arAdjustment', amount: 'adjustmentAmount' },
+    },
+  },
+  isLoose: true,
+};
+
+export const payments = paymentsOf(
+  [PAYMENT, ADVANCE],
+  NEW,
+  Payment,
+) satisfies HandlerOf<'payment'>;

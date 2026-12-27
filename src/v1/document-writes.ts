@@ -3,8 +3,7 @@
 // - A document is made as a draft or posted. A PATCH cannot change that, so a draft is posted with the
 //   action `submit`. A company that asks for approval holds it until then.
 // - A posted document is voided with the action `reverse`, which needs a date, for a bill one after its
-//   own. The books of the month of the document can be closed, so that is today, or the day after the
-//   document when that is later.
+//   own.
 // - The manual requires the id of the customer or vendor, and a unified id holds its key, so the id is
 //   read first.
 
@@ -23,7 +22,7 @@ import type { Body } from './map/body';
 import { isTracked, lineTo, withoutLine } from './map/document-body';
 import type { Get } from './reads';
 import { contactIdOf, taxSolutionOf } from './references';
-import { actOn, changeOne, createOne } from './writes';
+import { actOn, changeOne, createOne, reverse } from './writes';
 
 /** One object for documents, for credits or for the others, with its read by key. */
 export interface Place<R> {
@@ -222,14 +221,6 @@ export const updateIn =
       : changed;
   };
 
-const DAY_MS = 86_400_000;
-
-/** Today, or the day after this one when that is later. */
-function dayAfter(ctx: CallContext, date: string): string {
-  const next = Date.parse(date) + DAY_MS;
-  return new Date(Math.max(ctx.clock.now(), next)).toISOString().slice(0, 10);
-}
-
 export const voidIn =
   <R extends Stored>({ kind, get }: Place<R>) =>
   async (ctx: CallContext, key: string): Promise<Result<R>> => {
@@ -237,11 +228,11 @@ export const voidIn =
     if (!now.ok || now.value.status === 'void') {
       return now;
     }
-    return await actOn(ctx, {
+    return await reverse(ctx, {
       source: kind.header,
-      action: 'reverse',
       key,
-      body: { key, [kind.reversal]: dayAfter(ctx, now.value.issueDate) },
       get,
+      reversal: kind.reversal,
+      date: now.value.issueDate,
     });
   };

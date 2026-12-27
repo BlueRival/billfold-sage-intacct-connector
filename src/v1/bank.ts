@@ -1,4 +1,4 @@
-// Finds the ledger account of bank accounts. Written from the OpenAPI definitions of
+// Finds the ledger account of bank accounts, and the bank account of a ledger account. Written from the OpenAPI definitions of
 // https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi (Cash management: Checking accounts,
 // Savings accounts and Credit card accounts, read 2026-12-27). A payment names its bank account by id
 // and does not say which of the three objects holds it, so they are asked one after the other until
@@ -16,9 +16,11 @@ const BANKS = [
   ['cash-management/checking-account', 'accounting.glAccount.key'],
   ['cash-management/savings-account', 'accounting.glAccount.key'],
   ['cash-management/credit-card-account', 'accounting.offsetGLAccount.key'],
-].map(([object = '', account]) =>
-  namedSource({ object, type: 'bank_account' }, { id: 'id', account }, Bank),
-);
+].map(([object = '', account = '']) => ({
+  ...namedSource({ object, type: 'bank_account' }, { id: 'id', account }, Bank),
+  /** The field with the key of the ledger account. */
+  account,
+}));
 
 /** The key of the ledger account of each bank account, by the id of the bank account. */
 export async function ledgerAccountsOf(
@@ -40,4 +42,24 @@ export async function ledgerAccountsOf(
     }
   }
   return ok(accounts);
+}
+
+/** The id of the bank account that has this ledger account, or nothing when none has. */
+export async function bankWith(
+  ctx: CallContext,
+  account: string,
+): Promise<Result<string | undefined>> {
+  for (const source of BANKS) {
+    const found = await allOf(ctx, source, [
+      { $eq: { [source.account]: account } },
+    ]);
+    if (!found.ok) {
+      return found;
+    }
+    const [bank] = found.value;
+    if (bank !== undefined) {
+      return ok(bank.id);
+    }
+  }
+  return ok(undefined);
 }

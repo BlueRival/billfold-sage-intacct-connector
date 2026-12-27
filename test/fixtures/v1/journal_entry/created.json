@@ -1,0 +1,209 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "create",
+  "input": {
+    "number": "J-1",
+    "date": "2026-01-31",
+    "currency": "EUR",
+    "exchangeRate": "1.5",
+    "memo": "Correction",
+    "lines": [
+      {
+        "accountId": "9",
+        "side": "debit",
+        "amount": 10000,
+        "description": "Bread",
+        "contactId": "customer:1",
+        "tracking": [
+          {
+            "categoryId": "department",
+            "optionId": "department:28"
+          }
+        ]
+      },
+      {
+        "accountId": "10",
+        "side": "credit",
+        "amount": 10000,
+        "description": "Bread",
+        "contactId": "customer:1",
+        "tracking": [
+          {
+            "categoryId": "department",
+            "optionId": "department:28"
+          }
+        ]
+      }
+    ],
+    "post": true
+  },
+  "request": {
+    "glJournal": {
+      "id": "GJ"
+    },
+    "state": "posted",
+    "referenceNumber": "J-1",
+    "postingDate": "2026-01-31",
+    "description": "Correction",
+    "lines": [
+      {
+        "txnType": "debit",
+        "txnAmount": "100.00",
+        "glAccount": {
+          "key": "9"
+        },
+        "description": "Bread",
+        "currency": {
+          "txnCurrency": "EUR",
+          "exchangeRate": 1.5
+        },
+        "dimensions": {
+          "department": {
+            "key": "28"
+          },
+          "customer": {
+            "key": "1"
+          }
+        }
+      },
+      {
+        "txnType": "credit",
+        "txnAmount": "100.00",
+        "glAccount": {
+          "key": "10"
+        },
+        "description": "Bread",
+        "currency": {
+          "txnCurrency": "EUR",
+          "exchangeRate": 1.5
+        },
+        "dimensions": {
+          "department": {
+            "key": "28"
+          },
+          "customer": {
+            "key": "1"
+          }
+        }
+      }
+    ]
+  },
+  "before": [
+    {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": {
+          "key": "30565",
+          "id": "30565"
+        },
+        "ia::meta": {
+          "totalCount": 1
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "30565",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "referenceNumber": "J-1",
+            "postingDate": "2026-01-31",
+            "description": "Correction",
+            "state": "posted"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": {
+          "name": "Northwind",
+          "accounting": {
+            "baseCurrency": "USD",
+            "firstFiscalMonth": "january"
+          }
+        },
+        "ia::meta": {
+          "totalCount": 1
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "1",
+          "journalEntry.key": "30565",
+          "journalEntry.moduleName": "2.GL",
+          "entryDate": "2026-01-31",
+          "txnType": "debit",
+          "glAccount.key": "9",
+          "txnAmount": "100.00",
+          "baseAmount": "150.00",
+          "currency.txnCurrency": "EUR",
+          "currency.baseCurrency": "USD",
+          "currency.exchangeRate": 1.5,
+          "description": "Bread",
+          "dimensions.customer.key": "1",
+          "dimensions.vendor.key": null,
+          "dimensions.department.key": "28",
+          "dimensions.location.key": null,
+          "dimensions.class.key": null,
+          "dimensions.project.key": null
+        },
+        {
+          "key": "2",
+          "journalEntry.key": "30565",
+          "journalEntry.moduleName": "2.GL",
+          "entryDate": "2026-01-31",
+          "txnType": "credit",
+          "glAccount.key": "10",
+          "txnAmount": "100.00",
+          "baseAmount": "150.00",
+          "currency.txnCurrency": "EUR",
+          "currency.baseCurrency": "USD",
+          "currency.exchangeRate": 1.5,
+          "description": "Bread",
+          "dimensions.customer.key": "1",
+          "dimensions.vendor.key": null,
+          "dimensions.department.key": "28",
+          "dimensions.location.key": null,
+          "dimensions.class.key": null,
+          "dimensions.project.key": null
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 2,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

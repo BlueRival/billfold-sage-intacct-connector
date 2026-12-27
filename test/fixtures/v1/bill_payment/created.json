@@ -1,0 +1,185 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "create",
+  "input": {
+    "contactId": "vendor:51",
+    "date": "2026-01-02",
+    "currency": "GBP",
+    "amount": 6000,
+    "accountId": "9",
+    "reference": "1567",
+    "memo": "January",
+    "allocations": [
+      {
+        "documentType": "bill",
+        "documentId": "bill:301",
+        "amount": 6000
+      }
+    ]
+  },
+  "request": {
+    "vendor": {
+      "id": "C-1"
+    },
+    "financialEntity": {
+      "entityId": "BOA"
+    },
+    "paymentMethod": "eft",
+    "paymentDate": "2026-01-02",
+    "documentNumber": "1567",
+    "description": "January",
+    "txnCurrency": {
+      "currency": "GBP"
+    },
+    "details": [
+      {
+        "bill": {
+          "key": "301"
+        },
+        "txnCurrency": {
+          "paymentAmount": "60.00"
+        }
+      }
+    ],
+    "state": "confirmed"
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "51",
+            "id": "C-1"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "id": "BOA",
+            "accounting.glAccount.key": "9"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": {
+          "key": "325",
+          "id": "325"
+        },
+        "ia::meta": {
+          "totalCount": 1
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "325",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "vendor.key": "51",
+            "paymentSummary.postingDate": "2026-01-02",
+            "state": "confirmed",
+            "txnCurrency.currency": "GBP",
+            "exchangeRate.rate": "1.5",
+            "txnCurrency.totalAmount": "60.00",
+            "financialEntity.entityId": "BOA",
+            "documentNumber": "1567",
+            "description": "January"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "1",
+            "arPayment.state": "complete",
+            "apPayment.state": "confirmed",
+            "paymentDate": "2026-01-02",
+            "arInvoice.key": "292",
+            "bill.key": "301",
+            "arPayment.key": "310",
+            "apPayment.key": "325",
+            "txnCurrency.paymentAmount": "60.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "id": "BOA",
+          "accounting.glAccount.key": "9"
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

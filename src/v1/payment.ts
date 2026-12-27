@@ -1,9 +1,10 @@
-// Reads the payments and the advances of receivables and of payables. What is mapped, and the pages it
+// The payments and the advances of receivables and of payables. The writes are in payment-writes.ts. What is mapped, and the pages it
 // was written from, are in map/payment.ts. What a page of payments was used for is read with one more
 // query, and the ledger accounts of their bank accounts with up to three. The id says which object a
 // payment comes from: `payment:<key>` or `advance:<key>`. A payment that is a draft or waits for approval
 // is not in the books, and the unified model has no status for it, so it is not read.
 
+import type { BillPayment, Payment } from '@billfold/server';
 import { ok } from '@billfold/server/connector';
 import type { CallContext, Result } from '@billfold/server/connector';
 import type { z } from 'zod';
@@ -13,8 +14,10 @@ import type { Mapped } from './map/common';
 import { paymentFrom } from './map/payment';
 import type { Paid, PaidParts, PaidRole } from './map/payment';
 import type { Use } from './map/use';
-import { namedReads } from './reads';
-import type { Reads, Source, Target } from './reads';
+import { payWith, takeBack } from './payment-writes';
+import type { PaidShape } from './payment-writes';
+import { getOf, namedGet, namedReads } from './reads';
+import type { Get, Source, Target } from './reads';
 import { usesOf } from './use';
 import type { Uses } from './use';
 
@@ -25,6 +28,8 @@ export interface PaidKind {
   readonly states: readonly string[];
   readonly uses: Uses;
   readonly role: PaidRole;
+  /** The field with the date of a reversal. */
+  readonly reversal: 'reversedDate' | 'paymentDate';
 }
 
 interface Rest {
@@ -105,8 +110,40 @@ const targetOf = <R>(
   },
 });
 
-export const paymentsOf = <R>(
-  kinds: readonly PaidKind[],
+const voidIn = <R extends Payment | BillPayment>(
+  { source, reversal }: PaidKind,
+  get: Get<R>,
+): Get<R> => takeBack({ source, reversal, get });
+
+/**
+ * The payments of several objects. A new one goes into the first of them, in the shape that is given.
+ */
+export function paymentsOf<R extends Payment | BillPayment>(
+  [first, ...others]: readonly [PaidKind, ...PaidKind[]],
+  shape: PaidShape,
   schema: z.ZodType<R>,
-): Reads<R> =>
-  namedReads(kinds.map(kind => [kind.role.name, targetOf(kind, schema)]));
+) {
+  const targets = [first, ...others].map(kind => ({
+    kind,
+    target: targetOf(kind, schema),
+  }));
+  return {
+    ...namedReads(
+      targets.map(({ kind, target }) => [kind.role.name, target] as const),
+    ),
+    create: payWith({
+      source: first.source,
+      contact: first.role.contact,
+      shape,
+      get: getOf(targetOf(first, schema)),
+    }),
+    void: namedGet(
+      new Map(
+        targets.map(({ kind, target }) => [
+          kind.role.name,
+          voidIn(kind, getOf(target)),
+        ]),
+      ),
+    ),
+  };
+}

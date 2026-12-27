@@ -310,57 +310,103 @@ export const CREDIT = {
   ),
 } as const;
 
-export const PAID = {
-  ...READS,
-  fields: readOnly(
-    [
-      'id',
-      'createdAt',
-      'updatedAt',
-      'contactId',
-      'date',
-      'status',
-      'currency',
-      'exchangeRate',
-      'amount',
-      'accountId',
-      'reference',
-      'memo',
-      'allocations',
-      'allocations.documentType',
-      'allocations.documentId',
-      'allocations.amount',
-      'unallocated',
-    ],
-    ['version'],
-  ),
-} as const;
+/** A payment does not change once it is made. */
+const paymentWrites = (from: readonly string[]): Written => {
+  const optional = { update: 'unsupported' } as const;
+  return [
+    ['contactId', ON_CREATE],
+    ['date', ON_CREATE],
+    ['currency', ON_CREATE],
+    ['amount', ON_CREATE],
+    ['accountId', ON_CREATE],
+    ['reference', optional],
+    ['memo', optional],
+    ['allocations', ON_CREATE],
+    ['allocations.documentType', { ...ON_CREATE, values: from }],
+    ['allocations.documentId', ON_CREATE],
+    ['allocations.amount', ON_CREATE],
+  ];
+};
+
+const paidFrom = (from: readonly string[]) =>
+  ({
+    ...READS,
+    ...KEYED,
+    fields: written(
+      readOnly(
+        [
+          'id',
+          'createdAt',
+          'updatedAt',
+          'contactId',
+          'date',
+          'status',
+          'currency',
+          'exchangeRate',
+          'amount',
+          'accountId',
+          'reference',
+          'memo',
+          'allocations',
+          'allocations.documentType',
+          'allocations.documentId',
+          'allocations.amount',
+          'unallocated',
+        ],
+        ['version'],
+      ),
+      paymentWrites(from),
+    ),
+  }) as const;
+
+export const PAID = paidFrom(['invoice', 'credit_note']);
+export const PAID_OUT = paidFrom(['bill', 'vendor_credit']);
 
 export const JOURNAL_ENTRY = {
   ...READS,
-  fields: readOnly(
+  ...KEYED,
+  ...POSTS,
+  fields: written(
+    readOnly(
+      [
+        'id',
+        'createdAt',
+        'updatedAt',
+        'number',
+        'date',
+        'currency',
+        'exchangeRate',
+        'memo',
+        'status',
+        'lines',
+        'lines.id',
+        'lines.accountId',
+        'lines.side',
+        'lines.amount',
+        'lines.description',
+        'lines.contactId',
+        'lines.tracking',
+        'lines.tracking.categoryId',
+        'lines.tracking.optionId',
+      ],
+      ['version', 'lines.taxRateId', 'lines.taxAmount'],
+    ),
     [
-      'id',
-      'createdAt',
-      'updatedAt',
-      'number',
-      'date',
-      'currency',
-      'exchangeRate',
-      'memo',
-      'status',
-      'lines',
-      'lines.id',
-      'lines.accountId',
-      'lines.side',
-      'lines.amount',
-      'lines.description',
-      'lines.contactId',
-      'lines.tracking',
-      'lines.tracking.categoryId',
-      'lines.tracking.optionId',
+      ['number', {}],
+      ['date', NEEDED],
+      ['currency', NEEDED],
+      ['exchangeRate', {}],
+      ['memo', NEEDED],
+      ['lines', NEEDED],
+      ['lines.accountId', NEEDED],
+      ['lines.side', NEEDED],
+      ['lines.amount', NEEDED],
+      ['lines.description', {}],
+      ['lines.contactId', {}],
+      ['lines.tracking', NEEDED],
+      ['lines.tracking.categoryId', NEEDED],
+      ['lines.tracking.optionId', NEEDED],
     ],
-    ['version', 'lines.taxRateId', 'lines.taxAmount'],
   ),
 } as const;
 

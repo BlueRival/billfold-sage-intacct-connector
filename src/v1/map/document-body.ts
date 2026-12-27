@@ -50,17 +50,14 @@ export const keyIn = (id: string): string => id.slice(id.indexOf(':') + 1);
 export const isTracked = ({ categoryId, optionId }: TrackingRef): boolean =>
   categoryId in TRACKED && optionId.startsWith(`${categoryId}:`);
 
-/** The dimensions of a line, from its item and its tracking. */
-const dimensionsTo = ({ itemId, tracking }: DocumentLineWrite) =>
-  group({
-    ...Object.fromEntries(
-      tracking.map(({ categoryId, optionId }) => [
-        categoryId,
-        { key: keyIn(optionId) },
-      ]),
-    ),
-    item: refTo('key', itemId),
-  });
+/** The dimensions that the tracking of a line names. */
+export const trackingTo = (tracking: DocumentLineWrite['tracking']): Body =>
+  Object.fromEntries(
+    tracking.map(({ categoryId, optionId }) => [
+      categoryId,
+      { key: keyIn(optionId) },
+    ]),
+  );
 
 export interface LineSetting {
   readonly shape: Shape;
@@ -98,7 +95,10 @@ export const lineTo =
       ...setting.shape.amount(amountTo(line.amount, setting), setting.currency),
       glAccount: refTo('key', line.accountId),
       memo: line.description,
-      dimensions: dimensionsTo(line),
+      dimensions: group({
+        ...trackingTo(line.tracking),
+        item: refTo('key', line.itemId),
+      }),
       taxEntries: taxTo(line, setting),
     });
 

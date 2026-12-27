@@ -1,0 +1,188 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "create",
+  "input": {
+    "contactId": "customer:1",
+    "date": "2026-01-02",
+    "currency": "GBP",
+    "amount": 6000,
+    "accountId": "9",
+    "reference": "1567",
+    "memo": "January",
+    "allocations": [
+      {
+        "documentType": "invoice",
+        "documentId": "invoice:292",
+        "amount": 6000
+      }
+    ]
+  },
+  "request": {
+    "customer": {
+      "id": "C-1"
+    },
+    "financialEntity": {
+      "id": "BOA"
+    },
+    "paymentMethod": "eft",
+    "documentNumber": "1567",
+    "description": "January",
+    "paymentSummary": {
+      "receiptDate": "2026-01-02"
+    },
+    "txnCurrency": {
+      "currency": "GBP"
+    },
+    "paymentDetails": [
+      {
+        "arInvoice": {
+          "key": "292"
+        },
+        "txnCurrency": {
+          "paymentAmount": "60.00"
+        }
+      }
+    ],
+    "state": "complete"
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "1",
+            "id": "C-1"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "id": "BOA",
+            "accounting.glAccount.key": "9"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": {
+          "key": "310",
+          "id": "310"
+        },
+        "ia::meta": {
+          "totalCount": 1
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "310",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "customer.key": "1",
+            "paymentSummary.receiptDate": "2026-01-02",
+            "state": "complete",
+            "txnCurrency.currency": "GBP",
+            "exchangeRate.rate": "1.5",
+            "txnCurrency.totalAmount": "60.00",
+            "undepositedGLAccount.key": null,
+            "financialEntity.id": "BOA",
+            "documentNumber": "1567",
+            "description": "January"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "1",
+            "arPayment.state": "complete",
+            "apPayment.state": "confirmed",
+            "paymentDate": "2026-01-02",
+            "arInvoice.key": "292",
+            "bill.key": "301",
+            "arPayment.key": "310",
+            "apPayment.key": "325",
+            "txnCurrency.paymentAmount": "60.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "id": "BOA",
+          "accounting.glAccount.key": "9"
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

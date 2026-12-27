@@ -63,3 +63,9 @@ to get it as text.
 24. Whether a document in another currency needs the type of its exchange rate beside the rate, and whether a new one can be sent
     as `posted` in a company that asks for approval.
 25. Whether the date of a reversal can be the day after the document when that day is in the future.
+26. Whether a payment to a vendor can be made as `confirmed`, and which text the API takes for its method. The manual shows both
+    `Printed Check` and `creditCard`.
+27. Whether a detail of a payment can use a credit without money, and how a payment of zero is kept.
+28. Whether every company has the journal `GJ`. A company without it refuses each new journal entry.
+29. The state of a payment to a vendor after its reversal. The answer of the action says `reversed`, which the states of a payment
+    do not list.

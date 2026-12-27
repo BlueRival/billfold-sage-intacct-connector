@@ -32,6 +32,18 @@ const rejected = (path: string, message: string) =>
     createError('rejected', { reason: 'other', issues: [{ path, message }] }),
   );
 
+/** The id of the record of an object with this key, or nothing when there is none. */
+export async function idOf(
+  ctx: CallContext,
+  object: string,
+  key: string,
+): Promise<Result<string | undefined>> {
+  const found = await allOf(ctx, sourceOf(object, 'reference', Named), [
+    { $eq: { key } },
+  ]);
+  return found.ok ? ok(found.value[0]?.id) : found;
+}
+
 /** The id of the customer or vendor that a unified contact id holds the key of. */
 export async function contactIdOf(
   ctx: CallContext,
@@ -43,14 +55,11 @@ export async function contactIdOf(
   if (contactId !== `${role}:${key}` || !KEY.test(key)) {
     return missing;
   }
-  const found = await allOf(ctx, sourceOf(CONTACTS[role], 'contact', Named), [
-    { $eq: { key } },
-  ]);
+  const found = await idOf(ctx, CONTACTS[role], key);
   if (!found.ok) {
     return found;
   }
-  const [contact] = found.value;
-  return contact === undefined ? missing : ok(contact.id);
+  return found.value === undefined ? missing : ok(found.value);
 }
 
 /** The key of the one tax solution that all these tax rates belong to, or nothing for no rates. */

@@ -105,3 +105,34 @@ export async function actOn<R>(
   );
   return done.ok ? await get(ctx, key) : done;
 }
+
+const DAY_MS = 86_400_000;
+
+/** Today, or the day after this one when that is later. */
+function dayAfter(ctx: CallContext, date: string): string {
+  const next = Date.parse(date) + DAY_MS;
+  return new Date(Math.max(ctx.clock.now(), next)).toISOString().slice(0, 10);
+}
+
+interface Reversing<R> extends Pick<Acting<R>, 'source' | 'key' | 'get'> {
+  /** The field with the date of the reversal. */
+  readonly reversal: string;
+  /** The date of the record. */
+  readonly date: string;
+}
+
+/**
+ * Takes a record out of the books with a second one, and reads it. The books of its own month can be
+ * closed, so the second one is of today, or of the day after the record when that is later.
+ */
+export const reverse = async <R>(
+  ctx: CallContext,
+  { source, key, get, reversal, date }: Reversing<R>,
+): Promise<Result<R>> =>
+  await actOn(ctx, {
+    source,
+    action: 'reverse',
+    key,
+    body: { key, [reversal]: dayAfter(ctx, date) },
+    get,
+  });

@@ -5,7 +5,12 @@
 // key and the name of the contacts to bill and to ship to. The body of a write is in map/contact-body.ts.
 // The id of a customer or vendor is not changed.
 
-import type { Contact, ContactCreate, ContactUpdate } from '@billfold/server';
+import type {
+  Contact,
+  ContactCreate,
+  ContactUpdate,
+  CreateOptions,
+} from '@billfold/server';
 import { createError, err, ok } from '@billfold/server/connector';
 import type {
   CallContext,
@@ -79,13 +84,18 @@ type Role = 'customer' | 'vendor';
 
 const createOf =
   <V>(role: Role, target: Target<V, Contact>) =>
-  async (ctx: CallContext, input: ContactCreate): Promise<Result<Contact>> =>
+  async (
+    ctx: CallContext,
+    input: ContactCreate,
+    options?: CreateOptions,
+  ): Promise<Result<Contact>> =>
     await createOne(ctx, target.source, {
       body: {
         ...given({ id: input.accountNumber }),
         ...contactTo(role, input),
       },
       get: getOf(target),
+      options,
     });
 
 const updateOf =
@@ -134,8 +144,12 @@ export const contacts = {
       ['vendor', getOf(VENDORS)],
     ]),
   ),
-  create: async (ctx, input) =>
-    await ROLES[input.isCustomer ? 'customer' : 'vendor'].create(ctx, input),
+  create: async (ctx, input, options) =>
+    await ROLES[input.isCustomer ? 'customer' : 'vendor'].create(
+      ctx,
+      input,
+      options,
+    ),
   update: async (ctx, id, changes) =>
     await byRole({
       customer: async (_ctx, key) =>

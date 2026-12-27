@@ -39,6 +39,9 @@ const written = (
   ),
 });
 
+// The API gives the first answer to a create again for 48 hours.
+const KEYED = { createKeySeconds: 48 * 60 * 60 } as const;
+
 const NEEDED = { create: 'required' } as const;
 const ON_CREATE = { create: 'required', update: 'unsupported' } as const;
 const ON_UPDATE = { create: 'unsupported' } as const;
@@ -52,6 +55,7 @@ const READS = {
 
 export const ACCOUNT = {
   ...READS,
+  ...KEYED,
   fields: written(
     readOnly(
       ['id', 'status', 'code', 'name', 'type', 'createdAt', 'updatedAt'],
@@ -68,6 +72,7 @@ export const ACCOUNT = {
 
 export const ITEM = {
   ...READS,
+  ...KEYED,
   fields: written(
     readOnly(
       [
@@ -113,6 +118,7 @@ export const ITEM = {
 
 export const CONTACT = {
   ...READS,
+  ...KEYED,
   fields: written(
     readOnly(
       [

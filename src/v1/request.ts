@@ -39,17 +39,22 @@ interface Write {
   /** For example `general-ledger/account/12`. */
   readonly path: string;
   readonly body?: Readonly<Record<string, JsonValue>>;
+  /** The caller's own name for this one write. The API gives the first answer again for 48 hours. */
+  readonly key?: string | undefined;
 }
 
-/** A write to an object. Only a create makes something new when it is sent twice. */
+/** A write to an object. One that makes a record is sent again only with a key. */
 export const objectWrite = (
   operation: string,
-  { method, path, body }: Write,
+  { method, path, body, key }: Write,
 ): HttpRequest => ({
   method,
   url: `${BASE}/objects/${path}`,
-  headers: { accept: 'application/json' },
+  headers: {
+    accept: 'application/json',
+    ...(key === undefined ? {} : { 'idempotency-key': key }),
+  },
   ...(body === undefined ? {} : { body: { kind: 'json', value: body } }),
   operation,
-  retrySafe: method !== 'POST',
+  retrySafe: method !== 'POST' || key !== undefined,
 });

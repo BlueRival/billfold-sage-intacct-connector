@@ -64,7 +64,7 @@ const createAccount = async (
     name: 'Bread sales',
     type,
   });
-  return { found: await accounts.create(callContext(http), input), sent };
+  return { found: await accounts.create(callContext(http), input, {}), sent };
 };
 
 describe('a new account', () => {
@@ -149,6 +149,20 @@ describe('a delete', () => {
 });
 
 describe('a write of an item', () => {
+  it('sends the key of the caller, and can then be sent again', async () => {
+    const { http, sent } = mockHttp([made('7'), pageOf([item()])]);
+    const input = ItemCreate.parse({
+      code: 'BREAD',
+      name: 'Bread',
+      type: 'non_inventory',
+    });
+    await items.create(callContext(http), input, { key: 'k-1' });
+    expect(sent[0]).toMatchObject({
+      headers: { 'idempotency-key': 'k-1' },
+      retrySafe: true,
+    });
+  });
+
   it('makes an item that is not counted', async () => {
     const { http, sent } = mockHttp([made('7'), pageOf([item()])]);
     const input = ItemCreate.parse({
@@ -158,7 +172,7 @@ describe('a write of an item', () => {
       sales: { unitPrice: '2.50', description: 'A loaf' },
       purchase: { description: 'Flour' },
     });
-    const found = await items.create(callContext(http), input);
+    const found = await items.create(callContext(http), input, {});
     expect(found.ok).toBe(true);
     expect(bodies(sent)[0]?.[2]).toEqual({
       id: 'BREAD',
@@ -244,7 +258,7 @@ describe('a write of a contact', () => {
       isCustomer: role === 'customer',
       isVendor: role === 'vendor',
     });
-    const found = await contacts.create(callContext(http), input);
+    const found = await contacts.create(callContext(http), input, {});
     expect(found.ok && found.value.id).toBe(`${role}:24`);
     expect(bodies(sent)[0]).toEqual([
       'POST',

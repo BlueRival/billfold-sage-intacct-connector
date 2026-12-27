@@ -2,9 +2,12 @@
 // https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi (the POST, PATCH and DELETE of each
 // object, read 2026-12-27): a create is a POST to the address of the object, a change is a PATCH to the
 // address of the record, and both answer with the key alone. So the record is read after each of them.
-// A create is not sent again after a lost answer, since the manual gives no time for which a key of
-// the caller is kept.
+// A create takes the key of the caller, as the page on idempotency says:
+// https://developer.sage.com/intacct/docs/1/sage-intacct-rest-api/api-essentials/bulk-requests
+// The same request with the same key gets the first answer again for 48 hours. Until 60 days after it,
+// the key is refused with status 409.
 
+import type { CreateOptions } from '@billfold/server';
 import { createError, err, ok } from '@billfold/server/connector';
 import type { CallContext, Result } from '@billfold/server/connector';
 import { z } from 'zod';
@@ -17,14 +20,25 @@ const Made = z.object({ 'ia::result': z.object({ key: z.string() }) });
 
 type Named = Pick<Source<never>, 'object' | 'type'>;
 
+interface Making<R> {
+  readonly body: Body;
+  readonly get: Get<R>;
+  readonly options: CreateOptions | undefined;
+}
+
 /** Makes a record, and reads it. */
 export async function createOne<R>(
   ctx: CallContext,
   { object, type }: Named,
-  { body, get }: { readonly body: Body; readonly get: Get<R> },
+  { body, get, options }: Making<R>,
 ): Promise<Result<R>> {
   const made = await ctx.http.json(
-    objectWrite(`${type}.create`, { method: 'POST', path: object, body }),
+    objectWrite(`${type}.create`, {
+      method: 'POST',
+      path: object,
+      body,
+      key: options?.key,
+    }),
     Made,
   );
   return made.ok ? await get(ctx, made.value.value['ia::result'].key) : made;

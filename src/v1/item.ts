@@ -117,7 +117,7 @@ const absentSides = (
 
 export const items = {
   ...readsOf(ITEMS),
-  create: async (ctx, input) =>
+  create: async (ctx, input, options) =>
     await createOne(ctx, ITEMS.source, {
       body: given({
         id: input.code,
@@ -125,6 +125,7 @@ export const items = {
         ...bodyOf(input),
       }),
       get,
+      options,
     }),
   update: async (ctx, key, changes) => {
     const item = await get(ctx, key);

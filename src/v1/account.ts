@@ -205,7 +205,7 @@ async function closingOf(
 
 export const accounts = {
   ...readsOf(ACCOUNTS),
-  create: async (ctx, { code, name, type }) => {
+  create: async (ctx, { code, name, type }, options) => {
     const parts = partsOf(type);
     if (parts === undefined) {
       return refused('type', 'An account of this type cannot be made.');
@@ -215,6 +215,7 @@ export const accounts = {
       ? await createOne(ctx, ACCOUNTS.source, {
           body: given({ id: code, name, ...parts, ...closing.value }),
           get,
+          options,
         })
       : closing;
   },

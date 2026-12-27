@@ -1,0 +1,68 @@
+// Creates, changes and deletes a record of an object. Written from the OpenAPI definitions of
+// https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi (the POST, PATCH and DELETE of each
+// object, read 2026-12-27): a create is a POST to the address of the object, a change is a PATCH to the
+// address of the record, and both answer with the key alone. So the record is read after each of them.
+// A create is not sent again after a lost answer, since the manual gives no time for which a key of
+// the caller is kept.
+
+import { createError, err, ok } from '@billfold/server/connector';
+import type { CallContext, Result } from '@billfold/server/connector';
+import { z } from 'zod';
+import type { Body } from './map/body';
+import { KEY } from './reads';
+import type { Get, Source, Target } from './reads';
+import { objectWrite } from './request';
+
+const Made = z.object({ 'ia::result': z.object({ key: z.string() }) });
+
+type Named = Pick<Source<never>, 'object' | 'type'>;
+
+/** Makes a record, and reads it. */
+export async function createOne<R>(
+  ctx: CallContext,
+  { object, type }: Named,
+  { body, get }: { readonly body: Body; readonly get: Get<R> },
+): Promise<Result<R>> {
+  const made = await ctx.http.json(
+    objectWrite(`${type}.create`, { method: 'POST', path: object, body }),
+    Made,
+  );
+  return made.ok ? await get(ctx, made.value.value['ia::result'].key) : made;
+}
+
+/** Changes a record, and reads it. */
+export async function changeOne<R>(
+  ctx: CallContext,
+  { object, type }: Named,
+  {
+    key,
+    body,
+    get,
+  }: { readonly key: string; readonly body: Body; readonly get: Get<R> },
+): Promise<Result<R>> {
+  if (!KEY.test(key)) {
+    return err(createError('not_found'));
+  }
+  const path = `${object}/${key}`;
+  const changed = await ctx.http.json(
+    objectWrite(`${type}.update`, { method: 'PATCH', path, body }),
+    Made,
+  );
+  return changed.ok ? await get(ctx, key) : changed;
+}
+
+/** Deletes a record of an object. */
+export const deleteOf =
+  <V, R>({ source: { object, type } }: Target<V, R>) =>
+  async (ctx: CallContext, key: string): Promise<Result<void>> => {
+    if (!KEY.test(key)) {
+      return err(createError('not_found'));
+    }
+    const gone = await ctx.http.text(
+      objectWrite(`${type}.delete`, {
+        method: 'DELETE',
+        path: `${object}/${key}`,
+      }),
+    );
+    return gone.ok ? ok(undefined) : gone;
+  };

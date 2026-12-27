@@ -33,3 +33,23 @@ export const queryRead = (
   operation,
   retrySafe: true,
 });
+
+interface Write {
+  readonly method: 'POST' | 'PATCH' | 'DELETE';
+  /** For example `general-ledger/account/12`. */
+  readonly path: string;
+  readonly body?: Readonly<Record<string, JsonValue>>;
+}
+
+/** A write to an object. Only a create makes something new when it is sent twice. */
+export const objectWrite = (
+  operation: string,
+  { method, path, body }: Write,
+): HttpRequest => ({
+  method,
+  url: `${BASE}/objects/${path}`,
+  headers: { accept: 'application/json' },
+  ...(body === undefined ? {} : { body: { kind: 'json', value: body } }),
+  operation,
+  retrySafe: method !== 'POST',
+});

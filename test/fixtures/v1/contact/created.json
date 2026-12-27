@@ -1,0 +1,141 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "create",
+  "input": {
+    "isCustomer": true,
+    "isVendor": false,
+    "accountNumber": "C-1",
+    "name": "Harbor Cafe",
+    "companyName": "Harbor Cafe Ltd",
+    "firstName": "Ada",
+    "lastName": "Moss",
+    "email": "ada@example.test",
+    "phone": "555-0101",
+    "website": "https://example.test",
+    "taxNumber": "GB1",
+    "currency": "GBP",
+    "addresses": [
+      {
+        "kind": "billing",
+        "line1": "1 Quay Street",
+        "line2": "Unit 1",
+        "line3": "Harbor side",
+        "city": "Bristol",
+        "region": "Avon",
+        "postalCode": "BS1 1AA",
+        "countryCode": "GB"
+      }
+    ]
+  },
+  "request": {
+    "id": "C-1",
+    "name": "Harbor Cafe",
+    "currency": "GBP",
+    "contacts": {
+      "default": {
+        "printAs": "Harbor Cafe",
+        "companyName": "Harbor Cafe Ltd",
+        "firstName": "Ada",
+        "lastName": "Moss",
+        "email1": "ada@example.test",
+        "phone1": "555-0101",
+        "URL1": "https://example.test",
+        "tax": {
+          "taxId": "GB1"
+        },
+        "mailingAddress": {
+          "addressLine1": "1 Quay Street",
+          "addressLine2": "Unit 1",
+          "addressLine3": "Harbor side",
+          "city": "Bristol",
+          "state": "Avon",
+          "postCode": "BS1 1AA",
+          "isoCountryCode": "GB"
+        }
+      }
+    }
+  },
+  "before": [
+    {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": {
+          "key": "24",
+          "id": "24"
+        },
+        "ia::meta": {
+          "totalCount": 1
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "24",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "id": "C-1",
+            "name": "Harbor Cafe",
+            "status": "active",
+            "currency": "GBP",
+            "contacts.default.key": "1",
+            "contacts.billTo.key": null,
+            "contacts.shipTo.key": null
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "1",
+          "firstName": "Ada",
+          "lastName": "Moss",
+          "companyName": "Harbor Cafe Ltd",
+          "email1": "ada@example.test",
+          "phone1": "555-0101",
+          "phone2": null,
+          "mobile": null,
+          "URL1": "https://example.test",
+          "tax.taxId": "GB1",
+          "mailingAddress.addressLine1": "1 Quay Street",
+          "mailingAddress.addressLine2": "Unit 1",
+          "mailingAddress.addressLine3": "Harbor side",
+          "mailingAddress.city": "Bristol",
+          "mailingAddress.state": "Avon",
+          "mailingAddress.postCode": "BS1 1AA",
+          "mailingAddress.country": null,
+          "mailingAddress.isoCountryCode": "GB"
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

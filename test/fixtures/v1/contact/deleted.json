@@ -1,0 +1,11 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "delete",
+  "id": "customer:24",
+  "request": "",
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": ""
+  }
+}

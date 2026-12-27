@@ -2,6 +2,7 @@
 // The reasons for each field are in the header of its handler.
 
 import type { FieldCapability } from '@billfold/server';
+import { ACCOUNT_TYPES } from './account';
 
 const READ = {
   read: true,
@@ -22,6 +23,26 @@ function readOnly(
   ]);
 }
 
+type Written = readonly (readonly [string, Partial<FieldCapability>])[];
+
+/** Fields that are written too, over those that are only read. */
+const written = (
+  fields: Readonly<Record<string, FieldCapability>>,
+  writes: Written,
+): Readonly<Record<string, FieldCapability>> => ({
+  ...fields,
+  ...Object.fromEntries(
+    writes.map(([name, how]): [string, FieldCapability] => [
+      name,
+      { ...READ, create: 'optional', update: 'optional', ...how },
+    ]),
+  ),
+});
+
+const NEEDED = { create: 'required' } as const;
+const ON_CREATE = { create: 'required', update: 'unsupported' } as const;
+const ON_UPDATE = { create: 'unsupported' } as const;
+
 const READS = {
   createModes: [],
   // The manual does not say that every change of a record moves its time.
@@ -31,74 +52,123 @@ const READS = {
 
 export const ACCOUNT = {
   ...READS,
-  fields: readOnly(
-    ['id', 'status', 'code', 'name', 'type', 'createdAt', 'updatedAt'],
-    ['version', 'description', 'currency', 'parentId', 'taxRateId'],
+  fields: written(
+    readOnly(
+      ['id', 'status', 'code', 'name', 'type', 'createdAt', 'updatedAt'],
+      ['version', 'description', 'currency', 'parentId', 'taxRateId'],
+    ),
+    [
+      ['status', ON_UPDATE],
+      ['code', ON_CREATE],
+      ['name', { ...NEEDED, maxLength: 80 }],
+      ['type', { ...ON_CREATE, values: ACCOUNT_TYPES }],
+    ],
   ),
 } as const;
 
 export const ITEM = {
   ...READS,
-  fields: readOnly(
+  fields: written(
+    readOnly(
+      [
+        'id',
+        'status',
+        'code',
+        'name',
+        'description',
+        'type',
+        'sales',
+        'sales.unitPrice',
+        'sales.description',
+        'purchase',
+        'purchase.unitPrice',
+        'purchase.description',
+        'quantityOnHand',
+        'createdAt',
+        'updatedAt',
+      ],
+      [
+        'version',
+        'sales.accountId',
+        'sales.taxRateId',
+        'purchase.accountId',
+        'purchase.taxRateId',
+      ],
+    ),
     [
-      'id',
-      'status',
-      'code',
-      'name',
-      'description',
-      'type',
-      'sales',
-      'sales.unitPrice',
-      'sales.description',
-      'purchase',
-      'purchase.unitPrice',
-      'purchase.description',
-      'quantityOnHand',
-      'createdAt',
-      'updatedAt',
-    ],
-    [
-      'version',
-      'sales.accountId',
-      'sales.taxRateId',
-      'purchase.accountId',
-      'purchase.taxRateId',
+      ['status', ON_UPDATE],
+      ['code', ON_CREATE],
+      ['name', NEEDED],
+      ['description', {}],
+      ['type', { ...ON_CREATE, values: ['non_inventory'] }],
+      ['sales', {}],
+      ['sales.unitPrice', {}],
+      ['sales.description', {}],
+      ['purchase', {}],
+      ['purchase.unitPrice', {}],
+      ['purchase.description', {}],
     ],
   ),
 } as const;
 
 export const CONTACT = {
   ...READS,
-  fields: readOnly(
+  fields: written(
+    readOnly(
+      [
+        'id',
+        'status',
+        'name',
+        'isCustomer',
+        'isVendor',
+        'companyName',
+        'firstName',
+        'lastName',
+        'email',
+        'phone',
+        'website',
+        'taxNumber',
+        'currency',
+        'accountNumber',
+        'addresses',
+        'addresses.kind',
+        'addresses.line1',
+        'addresses.line2',
+        'addresses.line3',
+        'addresses.city',
+        'addresses.region',
+        'addresses.postalCode',
+        'addresses.country',
+        'addresses.countryCode',
+        'createdAt',
+        'updatedAt',
+      ],
+      ['version'],
+    ),
     [
-      'id',
-      'status',
-      'name',
-      'isCustomer',
-      'isVendor',
-      'companyName',
-      'firstName',
-      'lastName',
-      'email',
-      'phone',
-      'website',
-      'taxNumber',
-      'currency',
-      'accountNumber',
-      'addresses',
-      'addresses.kind',
-      'addresses.line1',
-      'addresses.line2',
-      'addresses.line3',
-      'addresses.city',
-      'addresses.region',
-      'addresses.postalCode',
-      'addresses.country',
-      'addresses.countryCode',
-      'createdAt',
-      'updatedAt',
+      ['status', ON_UPDATE],
+      ['name', NEEDED],
+      ['isCustomer', ON_CREATE],
+      ['isVendor', ON_CREATE],
+      ['companyName', {}],
+      ['firstName', {}],
+      ['lastName', {}],
+      ['email', {}],
+      ['phone', {}],
+      ['website', {}],
+      ['taxNumber', {}],
+      ['currency', {}],
+      ['accountNumber', { update: 'unsupported' }],
+      ['addresses', { ...NEEDED, maxItems: 1 }],
+      ['addresses.kind', { ...NEEDED, values: ['billing'] }],
+      ['addresses.line1', {}],
+      ['addresses.line2', {}],
+      ['addresses.line3', {}],
+      ['addresses.city', {}],
+      ['addresses.region', {}],
+      ['addresses.postalCode', {}],
+      ['addresses.countryCode', {}],
     ],
-    ['version'],
   ),
 } as const;
 

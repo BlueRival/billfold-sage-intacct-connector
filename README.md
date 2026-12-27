@@ -25,7 +25,11 @@ real company. It is released once it has passed the client suite of Billfold the
 
 ## Known gaps
 
-- Nothing is written yet.
+- Accounts, items and contacts can be written. Nothing else is yet.
+- A new account has one of six types: current asset, current liability, receivable, payable, income or expense. For income and
+  expense, the company must have exactly one account that the year closes into.
+- A new item is not counted in stock. A new contact is a customer or a vendor, with one billing address at most.
+- The code of an account or an item, and the account number of a contact, are set when it is made and stay.
 - One sign-in reaches one company, at its top level. The records of every entity of the company are read together.
 - Contacts are the customers and the vendors, each as a contact of its own. A customer or vendor that takes no new
   transactions is archived.

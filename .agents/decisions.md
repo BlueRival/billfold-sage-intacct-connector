@@ -54,3 +54,10 @@ to get it as text.
     day. The manual names the "module from which the journal entry originates".
 18. Whether lines can be filtered by `journalEntry.glJournal.key`, which is the owner of an owner.
 19. How the tax of a journal entry is posted, on top of the line or in it.
+20. How long the API keeps an idempotency key. The manual names one in the text of status 409 and gives no time, so a create takes
+    no key and is not sent again.
+21. Whether a new customer or vendor makes its contact from `contacts.default` without an id for it, and whether a PATCH of the
+    customer or vendor changes that contact.
+22. Whether a null in a PATCH clears each text field. The manual marks some of them as nullable.
+23. The error codes for a number or a name that is in use, and for a record that is in use. Until they are known, each is
+    `rejected` with the reason `other`.

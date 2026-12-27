@@ -1,12 +1,19 @@
-// Reads customers and vendors as contacts. Sage Intacct keeps the two apart, so each is one unified
+// Reads, creates, changes and deletes customers and vendors as contacts. Sage Intacct keeps the two apart, so each is one unified
 // contact with one role, and its id names the role: `customer:<key>` or `vendor:<key>`. What is
 // mapped, and the pages it was written from, are in map/contact.ts. The people of a page of customers
 // or vendors are read with one more query, since a query for customers is documented to give only the
-// key and the name of the contacts to bill and to ship to.
+// key and the name of the contacts to bill and to ship to. The body of a write is in map/contact-body.ts.
+// The id of a customer or vendor is not changed.
 
-import type { Contact } from '@billfold/server';
-import { ok } from '@billfold/server/connector';
+import type { Contact, ContactCreate, ContactUpdate } from '@billfold/server';
+import { createError, err, ok } from '@billfold/server/connector';
+import type {
+  CallContext,
+  HandlerOf,
+  Result,
+} from '@billfold/server/connector';
 import type { z } from 'zod';
+import { given } from './map/body';
 import {
   Customer,
   Person,
@@ -17,8 +24,10 @@ import {
   vendorParty,
 } from './map/contact';
 import type { Party } from './map/contact';
+import { addressIssues, contactTo } from './map/contact-body';
 import { activeOnly, allOf, getOf, listOf, namedGet, partOf } from './reads';
-import type { Source, Target } from './reads';
+import type { Get, Source, Target } from './reads';
+import { changeOne, createOne, deleteOf } from './writes';
 
 const PEOPLE: Source<Person> = {
   object: 'company-config/contact',
@@ -66,6 +75,57 @@ const VENDORS: Target<z.infer<typeof Vendor>, Contact> = {
   complete: withPeople(vendorParty),
 };
 
+type Role = 'customer' | 'vendor';
+
+const createOf =
+  <V>(role: Role, target: Target<V, Contact>) =>
+  async (ctx: CallContext, input: ContactCreate): Promise<Result<Contact>> =>
+    await createOne(ctx, target.source, {
+      body: {
+        ...given({ id: input.accountNumber }),
+        ...contactTo(role, input),
+      },
+      get: getOf(target),
+    });
+
+const updateOf =
+  <V>(role: Role, target: Target<V, Contact>) =>
+  async (
+    ctx: CallContext,
+    key: string,
+    changes: ContactUpdate,
+  ): Promise<Result<Contact>> => {
+    const get = getOf(target);
+    const now = await get(ctx, key);
+    if (!now.ok) {
+      return now;
+    }
+    const issues = addressIssues(changes, now.value);
+    return issues.length > 0
+      ? err(createError('unsupported', { issues }))
+      : await changeOne(ctx, target.source, {
+          key,
+          body: contactTo(role, changes),
+          get,
+        });
+  };
+
+/** What each role does with the records of its object. */
+const writesOf = <V>(role: Role, target: Target<V, Contact>) => ({
+  create: createOf(role, target),
+  update: updateOf(role, target),
+  delete: deleteOf(target),
+});
+
+const ROLES = {
+  customer: writesOf('customer', CUSTOMERS),
+  vendor: writesOf('vendor', VENDORS),
+} as const;
+
+/** The writes for the role that an id names, by its name. */
+const byRole = <R>(writes: Readonly<Record<Role, Get<R>>>): Get<R> =>
+  namedGet(new Map(Object.entries(writes)));
+
 export const contacts = {
   list: listOf([partOf(CUSTOMERS), partOf(VENDORS)]),
   get: namedGet(
@@ -74,4 +134,16 @@ export const contacts = {
       ['vendor', getOf(VENDORS)],
     ]),
   ),
-};
+  create: async (ctx, input) =>
+    await ROLES[input.isCustomer ? 'customer' : 'vendor'].create(ctx, input),
+  update: async (ctx, id, changes) =>
+    await byRole({
+      customer: async (_ctx, key) =>
+        await ROLES.customer.update(ctx, key, changes),
+      vendor: async (_ctx, key) => await ROLES.vendor.update(ctx, key, changes),
+    })(ctx, id),
+  delete: byRole({
+    customer: ROLES.customer.delete,
+    vendor: ROLES.vendor.delete,
+  }),
+} satisfies HandlerOf<'contact'>;

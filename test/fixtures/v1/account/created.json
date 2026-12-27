@@ -1,0 +1,63 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "create",
+  "input": {
+    "code": "4000",
+    "name": "Bread sales",
+    "type": "current_asset"
+  },
+  "request": {
+    "id": "4000",
+    "name": "Bread sales",
+    "accountType": "balanceSheet",
+    "normalBalance": "debit",
+    "closingType": "nonClosingAccount"
+  },
+  "before": [
+    {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": {
+          "key": "9",
+          "id": "9"
+        },
+        "ia::meta": {
+          "totalCount": 1
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "9",
+          "audit.createdDateTime": "2026-01-02T09:30:00Z",
+          "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+          "id": "4000",
+          "name": "Bread sales",
+          "status": "active",
+          "accountType": "balanceSheet",
+          "normalBalance": "debit",
+          "closingType": "nonClosingAccount",
+          "alternativeGLAccount": "none",
+          "category": null
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

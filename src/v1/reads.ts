@@ -247,7 +247,7 @@ export const listOf =
   };
 
 // The keys of records are whole numbers.
-const KEY = /^[1-9][0-9]*$/;
+export const KEY = /^[1-9][0-9]*$/;
 
 /** The read of one object by key. It is a query too, so it has the same fields as a list. */
 export const getOf =
@@ -270,7 +270,7 @@ export const getOf =
     return record === undefined ? err(createError('not_found')) : ok(record);
   };
 
-type Get<R> = (ctx: CallContext, id: string) => Promise<Result<R>>;
+export type Get<R> = (ctx: CallContext, id: string) => Promise<Result<R>>;
 
 /** Reads by an id that names its object, such as `vendor:51`. */
 export function namedGet<R>(gets: ReadonlyMap<string, Get<R>>): Get<R> {

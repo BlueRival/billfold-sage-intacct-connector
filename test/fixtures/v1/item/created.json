@@ -1,0 +1,81 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "create",
+  "input": {
+    "code": "BREAD",
+    "type": "non_inventory",
+    "name": "Bread",
+    "description": "A loaf",
+    "sales": {
+      "unitPrice": "2.50",
+      "description": "Sold bread"
+    },
+    "purchase": {
+      "unitPrice": "1.10",
+      "description": "Bought bread"
+    }
+  },
+  "request": {
+    "id": "BREAD",
+    "itemType": "nonInventory",
+    "name": "Bread",
+    "extendedDescription": "A loaf",
+    "sales": {
+      "basePrice": "2.50"
+    },
+    "soDescription": "Sold bread",
+    "purchasing": {
+      "standardCost": "1.10"
+    },
+    "poDescription": "Bought bread"
+  },
+  "before": [
+    {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": {
+          "key": "7",
+          "id": "7"
+        },
+        "ia::meta": {
+          "totalCount": 1
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "7",
+          "audit.createdDateTime": "2026-01-02T09:30:00Z",
+          "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+          "id": "BREAD",
+          "name": "Bread",
+          "status": "active",
+          "itemType": "nonInventory",
+          "extendedDescription": "A loaf",
+          "poDescription": "Bought bread",
+          "soDescription": "Sold bread",
+          "quantityOnHand": null,
+          "sales.basePrice": "2.50",
+          "purchasing.standardCost": "1.10"
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

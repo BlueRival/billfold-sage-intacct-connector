@@ -368,8 +368,18 @@ const paidFrom = (from: readonly string[]) =>
     ),
   }) as const;
 
-export const PAID = paidFrom(['invoice', 'credit_note']);
-export const PAID_OUT = paidFrom(['bill', 'vendor_credit']);
+const FROM_CUSTOMER = paidFrom(['invoice', 'credit_note']);
+const TO_VENDOR = paidFrom(['bill', 'vendor_credit']);
+// Only a payment has the day of each use. A refund pays back on its own day.
+const USED_ON = readOnly(['allocations.date'], []);
+export const PAID = {
+  ...FROM_CUSTOMER,
+  fields: { ...FROM_CUSTOMER.fields, ...USED_ON },
+};
+export const PAID_OUT = {
+  ...TO_VENDOR,
+  fields: { ...TO_VENDOR.fields, ...USED_ON },
+};
 export const REFUND = paidFrom(['credit_note', 'payment']);
 
 export const JOURNAL_ENTRY = {

@@ -85,8 +85,18 @@ describe('a payment', () => {
       reference: '1567',
       memo: 'January',
       allocations: [
-        { documentType: 'invoice', documentId: 'invoice:406', amount: 15_000 },
-        { documentType: 'invoice', documentId: 'invoice:407', amount: 10_000 },
+        {
+          documentType: 'invoice',
+          documentId: 'invoice:406',
+          amount: 15_000,
+          date: '2026-01-10',
+        },
+        {
+          documentType: 'invoice',
+          documentId: 'invoice:407',
+          amount: 10_000,
+          date: '2026-01-10',
+        },
       ],
       unallocated: 0,
     });

@@ -69,6 +69,7 @@ function amountFields(
       documentType: document,
       documentId: part.documentId,
       amount: part.amount,
+      date: part.date,
     })),
     unallocated:
       paid.left === undefined

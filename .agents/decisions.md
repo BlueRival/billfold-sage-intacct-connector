@@ -83,3 +83,6 @@ to get it as text.
     example gives `baseCurrency.refundAmount` too.
 31. How many decimals of `taxPercent` are kept, whether a tax detail that the system made or that a document uses can be changed or
     deleted, and whether two tax details can have the same `taxUniqueId`.
+32. Whether a discount or a write-off lowers what is due of a document without a payment or a credit that names it. The aged
+    reports of past days need every change (issue 24). Core checks each balance and refuses the report when one does not add up.
+    A refund of an overpayment names no payment (above), so such a report is refused after one.

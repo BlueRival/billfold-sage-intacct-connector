@@ -1,0 +1,75 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "list",
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "51",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "id": "V-00014",
+            "name": "River Mill",
+            "status": "active",
+            "currency": "USD",
+            "taxId": "00-0000001",
+            "contacts.default.key": "3",
+            "contacts.payTo.key": null
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "3",
+          "firstName": "Cleo",
+          "lastName": "Hart",
+          "companyName": "River Mill",
+          "email1": "cleo@example.test",
+          "phone1": "555-0103",
+          "phone2": null,
+          "mobile": null,
+          "URL1": "https://example.test",
+          "tax.taxId": "GB123003",
+          "mailingAddress.addressLine1": "4 Weir Lane",
+          "mailingAddress.addressLine2": "Unit 3",
+          "mailingAddress.addressLine3": "Harbor side",
+          "mailingAddress.city": "Bristol",
+          "mailingAddress.state": "Avon",
+          "mailingAddress.postCode": "BS1 1AA",
+          "mailingAddress.country": "United Kingdom",
+          "mailingAddress.isoCountryCode": "GB"
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  },
+  "input": {
+    "cursor": "eyJjb25uZWN0b3JJZCI6InNhZ2UtaW50YWNjdCIsImFkYXB0ZXJJZCI6InYxIiwiY3Vyc29yIjoiZXlKMklqb3hMQ0p3WVhKMElqb3hMQ0p6ZEdGeWRDSTZNWDAifQ"
+  }
+}

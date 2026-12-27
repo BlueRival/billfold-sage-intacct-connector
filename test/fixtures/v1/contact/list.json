@@ -1,0 +1,93 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "list",
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "24",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "id": "C-00003",
+            "name": "Harbor Cafe",
+            "status": "active",
+            "currency": "GBP",
+            "contacts.default.key": "1",
+            "contacts.billTo.key": "1",
+            "contacts.shipTo.key": "2"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "1",
+          "firstName": "Ada",
+          "lastName": "Moss",
+          "companyName": "Harbor Cafe Ltd",
+          "email1": "ada@example.test",
+          "phone1": "555-0101",
+          "phone2": null,
+          "mobile": null,
+          "URL1": "https://example.test",
+          "tax.taxId": "GB123001",
+          "mailingAddress.addressLine1": "1 Quay Street",
+          "mailingAddress.addressLine2": "Unit 1",
+          "mailingAddress.addressLine3": "Harbor side",
+          "mailingAddress.city": "Bristol",
+          "mailingAddress.state": "Avon",
+          "mailingAddress.postCode": "BS1 1AA",
+          "mailingAddress.country": "United Kingdom",
+          "mailingAddress.isoCountryCode": "GB"
+        },
+        {
+          "key": "2",
+          "firstName": "Ben",
+          "lastName": "Reed",
+          "companyName": "Harbor Cafe Ltd",
+          "email1": "ben@example.test",
+          "phone1": "555-0102",
+          "phone2": null,
+          "mobile": null,
+          "URL1": "https://example.test",
+          "tax.taxId": "GB123002",
+          "mailingAddress.addressLine1": "9 Dock Road",
+          "mailingAddress.addressLine2": "Unit 2",
+          "mailingAddress.addressLine3": "Harbor side",
+          "mailingAddress.city": "Bristol",
+          "mailingAddress.state": "Avon",
+          "mailingAddress.postCode": "BS1 1AA",
+          "mailingAddress.country": "United Kingdom",
+          "mailingAddress.isoCountryCode": "GB"
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 2,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  },
+  "cursorFromRequest": true
+}

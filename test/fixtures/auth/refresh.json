@@ -1,0 +1,15 @@
+{
+  "source": "https://developer.sage.com/intacct/docs/1/sage-intacct-rest-api/authorization-and-security/oauth2",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "token_type": "Bearer",
+      "access_token": "access-2",
+      "refresh_token": "refresh-2",
+      "expires_in": 43200
+    }
+  }
+}

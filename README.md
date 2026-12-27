@@ -1,12 +1,50 @@
 # @billfold/sage-intacct
 
-The Sage Intacct connector of [Billfold](https://bluerival.com/oss/billfold), which puts one interface in front of many online
-accounting systems.
+<img src="https://bluerival.com/oss/billfold/_assets/_mascot/icon_center_300.png" alt="The Billfold emperor penguin" width="180" align="right">
 
-**It is in work, and it is not on npm yet.** It signs in, and reads the company, the chart of accounts, the items and the
-contacts. It has been tested with mocked answers only, written from Sage's published definitions, and not yet against a
-real company. It is released once it has passed the client suite of Billfold there. The work is tracked in
-[BlueRival/billfold#21](https://github.com/BlueRival/billfold/issues/21).
+[![Release](https://github.com/BlueRival/billfold-sage-intacct-connector/actions/workflows/release.yml/badge.svg)](https://github.com/BlueRival/billfold-sage-intacct-connector/actions/workflows/release.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/BlueRival/billfold-sage-intacct-connector/badge)](https://scorecard.dev/viewer/?uri=github.com/BlueRival/billfold-sage-intacct-connector)
+
+**Reads and writes the books of a Sage Intacct company through the one interface of Billfold.**
+
+[Documentation](https://bluerival.com/oss/billfold) | [Change log](https://github.com/BlueRival/billfold-sage-intacct-connector/blob/main/CHANGELOG.md)
+
+This is the Sage Intacct connector for [Billfold](https://bluerival.com/oss/billfold), on the REST API of Sage Intacct. **It is in
+work, and it is not on npm yet.** It was written from Sage's published definitions and tested with mocked answers only. It is
+released once it has passed the client suite of Billfold on a real company. Billfold is not affiliated with or endorsed by Sage.
+
+- **One export:** the package gives you `sageIntacct`, which you pass to the functions of `@billfold/server`.
+- **One company:** a sign-in reaches one company, with the records of all its entities.
+- **Reports:** Billfold computes them from the ledger lines of the accrual book.
+- **Typed:** ships its types, for `import` and for `require`.
+
+<br clear="right">
+
+## Install
+
+```sh
+npm install @billfold/server @billfold/sage-intacct
+```
+
+Node.js 22.18.0 or newer. The first two numbers of the version must match those of `@billfold/server`.
+
+## Quick start
+
+```ts
+import { startSignIn } from '@billfold/server';
+import { sageIntacct } from '@billfold/sage-intacct';
+
+const started = await startSignIn({
+  connector: sageIntacct,
+  options: { clientId: 'your client ID', clientSecret: 'your client secret' },
+  access: 'read',
+  redirectUri: 'https://app.test/callback',
+  state: 'a value that ties the answer to this user',
+});
+if (started.ok) {
+  console.log(started.value.url); // Send the user to this address.
+}
+```
 
 ## Register an application at Sage
 
@@ -56,8 +94,6 @@ real company. It is released once it has passed the client suite of Billfold the
 - A journal entry with lines in several currencies is read in the currency of the company. The tax of its lines is not read.
 - The company is read without its country and time zone, since Sage Intacct gives names for them and no codes. A company with
   its own accounting periods is refused.
-
-Billfold is not affiliated with or endorsed by Sage.
 
 ## Contribute
 

@@ -109,12 +109,15 @@ export const journalEntries = {
     if (!now.ok) {
       return now;
     }
-    const { currency, lines: old } = now.value;
+    const { currency, exchangeRate, lines: old } = now.value;
+    // Each line has the rate, so new lines get the one of the entry, unless the currency changes.
+    const isSame = (changes.currency ?? currency) === currency;
+    const kept = isSame && exchangeRate !== undefined ? { exchangeRate } : {};
     return (
       changeRefused(changes, now.value) ??
       (await changeOne(ctx, ENTRIES.source, {
         key,
-        body: entryTo({ currency, ...changes, old }),
+        body: entryTo({ currency, ...kept, ...changes, old }),
         get,
       }))
     );

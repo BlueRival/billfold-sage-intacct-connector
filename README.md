@@ -28,6 +28,7 @@ real company. It is released once it has passed the client suite of Billfold the
 - A new credit note or vendor credit is an adjustment below zero. What a credit is used for is set with a payment.
 - A new payment names the ledger account of a bank account. Money from a customer can also go to an account for undeposited funds.
   A payment is made with the method `eft`, has to be for at least one document, and does not change once it is made.
+- A bill below zero cannot be used as a credit in a payment to a vendor. An adjustment can.
 - A new journal entry goes into the journal `GJ`, and needs a memo. It stays a draft or posted, as it was made. It can be deleted
   and not voided.
 - A document is written with amounts without tax, and each line needs an account. A posted document is voided as of today, or as

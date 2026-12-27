@@ -79,8 +79,8 @@ const NEW: PaidShape = {
     }),
   details: {
     documents: { bill: 'bill', adjustment: 'apCreditAdjustment' },
+    // The manual names no field for a bill below zero, so it cannot be used as a credit.
     credits: {
-      bill: { field: 'inlineBill', amount: 'inlineAmount' },
       adjustment: { field: 'apDebitAdjustment', amount: 'adjustmentAmount' },
     },
   },

@@ -158,6 +158,18 @@ describe('a new payment', () => {
   it.each([
     ['money left over', { amount: 7000 }, [], 'unsupported'],
     [
+      'a bill below zero as its credit',
+      {
+        amount: 5000,
+        allocations: [
+          { documentType: 'bill', documentId: 'bill:301', amount: 6000 },
+          { documentType: 'vendor_credit', documentId: 'bill:9', amount: 1000 },
+        ],
+      },
+      [],
+      'unsupported',
+    ],
+    [
       'an account that is not of a bank',
       {},
       [CONTACT, NONE, NONE, NONE],
@@ -219,6 +231,21 @@ const lines = (changes: object) => ({
   lines: [line('debit', changes), line('credit')],
 });
 
+const euro = (key: string, txnType: string) => ({
+  key,
+  'journalEntry.key': '30',
+  'journalEntry.moduleName': '2.GL',
+  entryDate: '2026-01-31',
+  txnType,
+  'glAccount.key': '9',
+  txnAmount: '1.00',
+  baseAmount: '1.50',
+  'currency.txnCurrency': 'EUR',
+  'currency.baseCurrency': 'USD',
+  'currency.exchangeRate': 1.5,
+});
+const EURO = pageOf([euro('1', 'debit'), euro('2', 'credit')]);
+
 describe('a write of a journal entry', () => {
   const COMPANY = reply({
     'ia::result': {
@@ -254,6 +281,36 @@ describe('a write of a journal entry', () => {
       lines: [
         { ...own, txnType: 'debit', dimensions: { vendor: { key: '5' } } },
         { ...own, txnType: 'credit' },
+      ],
+    });
+  });
+
+  it.each([
+    ['keeps the rate of the entry', {}, 1.5],
+    ['takes a new rate', { exchangeRate: '2' }, 2],
+    [
+      'does not use the rate for another currency',
+      { currency: 'GBP' },
+      undefined,
+    ],
+  ])('with new lines %s', async (_name, changes, exchangeRate) => {
+    const { http, sent } = mockHttp([ENTRY[0] ?? DOWN, COMPANY, EURO, DOWN]);
+    const input = JournalEntryUpdate.parse({ ...lines({}), ...changes });
+    const id = RemoteId.parse('30');
+    await journalEntries.update(callContext(http), id, input);
+    const { currency = 'EUR' } = input;
+    const added = {
+      txnAmount: '1.00',
+      glAccount: { key: '9' },
+      currency: { txnCurrency: currency, exchangeRate },
+    };
+    const gone = { 'ia::operation': 'delete' };
+    expect(bodies(sent)[3]?.[1]).toEqual({
+      lines: [
+        { key: '1', ...gone },
+        { key: '2', ...gone },
+        { ...added, txnType: 'debit' },
+        { ...added, txnType: 'credit' },
       ],
     });
   });

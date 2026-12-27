@@ -54,10 +54,37 @@ export const receivableUses = (by: string, amount: string): Uses => ({
   document: 'invoice',
 });
 
+/** The uses of a kind of payables record: the field with its key and the field with the amount. */
+export const payableUses = (by: string, amount: string): Uses => ({
+  source: namedSource(
+    { object: 'accounts-payable/payment-detail', type: 'bill_payment_detail' },
+    {
+      key: 'key',
+      state: 'apPayment.state',
+      date: 'paymentDate',
+      document: 'bill.key',
+      adjustment: 'apCreditAdjustment.key',
+      by,
+      amount,
+    },
+    Detail,
+  ),
+  by,
+  document: 'bill',
+});
+
 const NOT_IN_EFFECT: readonly (string | undefined)[] = [
+  // Not paid yet.
   'draft',
+  'submitted',
+  'partiallyApproved',
+  'approved',
+  'declined',
+  // Taken back.
   'reversed',
   'reversal',
+  'voided',
+  'printVoided',
 ];
 
 /** The document that a detail pays: an invoice or a bill, else an adjustment that raised what is owed. */

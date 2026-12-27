@@ -1,0 +1,85 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "list",
+  "cursorFromRequest": true,
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "3302",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "vendor.key": "43",
+            "paymentSummary.postingDate": "2026-01-21",
+            "state": "confirmed",
+            "txnCurrency.currency": "USD",
+            "exchangeRate.rate": "1",
+            "txnCurrency.totalAmount": "10.00",
+            "financialEntity.entityId": "MAIN",
+            "documentNumber": "123",
+            "description": "Flour"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "1061",
+            "apPayment.key": "3302",
+            "apPayment.state": "confirmed",
+            "paymentDate": "2026-01-21",
+            "bill.key": "60",
+            "apCreditAdjustment.key": null,
+            "txnCurrency.paymentAmount": "10.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "id": "MAIN",
+          "accounting.glAccount.key": "256"
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

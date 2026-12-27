@@ -1,0 +1,117 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "get",
+  "id": "adjustment:67",
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "67",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "adjustmentNumber": "A-1",
+            "vendor.key": "43",
+            "createdDate": "2026-01-07",
+            "state": "posted",
+            "currency.txnCurrency": "USD",
+            "currency.exchangeRate": 1,
+            "referenceNumber": "B-6",
+            "description": "Returned flour",
+            "txnTotalEntered": "-55.00",
+            "txnTotalDue": "-5.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "700",
+            "dimensions.item.key": "5",
+            "dimensions.department.key": "28",
+            "dimensions.location.key": null,
+            "dimensions.class.key": null,
+            "dimensions.project.key": null,
+            "apAdjustment.key": "67",
+            "glAccount.key": "246",
+            "txnAmount": "-50.00",
+            "memo": "Returned flour"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "701",
+            "adjustmentLine.key": "700",
+            "purchasingTaxDetail.key": "4",
+            "txnTaxAmount": "-5.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "1059",
+          "apPayment.state": "confirmed",
+          "paymentDate": "2026-01-21",
+          "bill.key": "60",
+          "apCreditAdjustment.key": null,
+          "apDebitAdjustment.key": "67",
+          "txnCurrency.adjustmentAmount": "50.00"
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

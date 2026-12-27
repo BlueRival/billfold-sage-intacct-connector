@@ -21,6 +21,8 @@ import { classify } from './classify';
 import { company } from './company';
 import { contacts } from './contact';
 import { items } from './item';
+import { billPayments } from './paid';
+import { bills, vendorCredits } from './payable';
 import { creditNotes, invoices } from './receivable';
 import { payments } from './received';
 import { taxRates } from './tax';
@@ -40,6 +42,9 @@ const CAPABILITIES: Adapter['capabilities'] = {
     invoice: OWED,
     credit_note: CREDIT,
     payment: PAID,
+    bill: OWED,
+    vendor_credit: CREDIT,
+    bill_payment: PAID,
   },
   reports: {},
 };
@@ -64,5 +69,8 @@ export const adapterOf = (): Adapter => ({
     invoice: invoices,
     credit_note: creditNotes,
     payment: payments,
+    bill: bills,
+    vendor_credit: vendorCredits,
+    bill_payment: billPayments,
   },
 });

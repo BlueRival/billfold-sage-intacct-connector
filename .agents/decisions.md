@@ -13,8 +13,8 @@ to get it as text.
   records of every entity are read from the top level.
 - A sign-in is for one company. Its id is the `cny_id` of the token, and its name is `company`.
 - The lowest tier allows an application 6 open calls in a company. The connector uses 4.
-- An invoice and an adjustment are both documents that a customer owes, or credits when their total is below zero. The id says
-  which object a document comes from: `invoice:<key>` or `adjustment:<key>`.
+- An invoice, a bill and an adjustment are documents that are owed, or credits when their total is below zero. The id says
+  which object a document comes from: `invoice:<key>`, `bill:<key>` or `adjustment:<key>`.
 - The tax of a document is its total less its lines, since the API gives no total of the tax.
 - What a credit was used for comes from the payment details, without those of a draft or reversed payment.
 - An advance is a payment with the id `advance:<key>`, and a payment has the id `payment:<key>`. Drafts are not read. A credit
@@ -43,3 +43,7 @@ to get it as text.
 12. Whether the total of a payment (`txnCurrency.totalAmount`) leaves out the credits that are used in it.
 13. Whether a later use of an advance is under `postedAdvance` of the payment details, and how a later use of an overpayment
     can be traced to its payment.
+14. Whether an adjustment of payables that lowers what is owed to a vendor has a total below zero, as one of receivables does. The
+    manual says only that adjustments "increase or decrease the amount you owe".
+15. Which states of a payment to a vendor are in the ledger. The connector takes `confirmed`, `delivered` and `quickDelivery`.
+16. How the use of a bill below zero for another bill is in the payment details. The connector takes `inlineBill`.

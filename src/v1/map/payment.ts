@@ -53,7 +53,7 @@ export interface PaidParts {
   readonly bankAccount: string | undefined;
 }
 
-const VOID = ['reversed', 'reversal'];
+const VOID = ['reversed', 'reversal', 'void', 'voided', 'printVoided'];
 
 // The amount, what it was used for, and what is left.
 function amountFields(

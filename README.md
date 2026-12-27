@@ -25,7 +25,7 @@ real company. It is released once it has passed the client suite of Billfold the
 
 ## Known gaps
 
-- Nothing is written yet, and bills, vendor credits, bill payments, journal entries, ledger lines and reports are not read yet.
+- Nothing is written yet, and journal entries, ledger lines and reports are not read yet.
 - One sign-in reaches one company, at its top level. The records of every entity of the company are read together.
 - Contacts are the customers and the vendors, each as a contact of its own. A customer or vendor that takes no new
   transactions is archived.
@@ -34,9 +34,9 @@ real company. It is released once it has passed the client suite of Billfold the
   current liability, unless the year closes into it.
 - The API does not tell a product from a service, so an item that is not counted in stock is `non_inventory`. An item is read
   without its accounts and its tax rate.
-- An adjustment that raises what a customer owes is read as an invoice, and an invoice below zero as a credit note. The lines
-  of both have an amount, and no quantity or price.
-- An advance from a customer is read as a payment. Payments that are drafts are not read. What is left of a payment that was more
+- An adjustment that raises what is owed is read as an invoice or a bill, and an invoice or a bill below zero as a credit. The
+  lines of all have an amount, and no quantity or price.
+- An advance is read as a payment. Payments that are drafts or wait for approval are not read. What is left of a payment that was more
   than its documents stays unallocated, also after it was used later.
 - The company is read without its country and time zone, since Sage Intacct gives names for them and no codes. A company with
   its own accounting periods is refused.

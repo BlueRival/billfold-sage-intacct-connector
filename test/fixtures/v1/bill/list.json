@@ -1,0 +1,93 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "list",
+  "cursorFromRequest": true,
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "60",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "billNumber": "B-6",
+            "vendor.key": "43",
+            "createdDate": "2026-01-05",
+            "dueDate": "2026-02-04",
+            "state": "posted",
+            "currency.txnCurrency": "USD",
+            "currency.exchangeRate.rate": 1,
+            "referenceNumber": "PO-3",
+            "description": "Flour",
+            "totalTxnAmount": "110.00",
+            "totalTxnAmountDue": "110.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "440",
+            "dimensions.item.key": "5",
+            "dimensions.department.key": "28",
+            "dimensions.location.key": null,
+            "dimensions.class.key": null,
+            "dimensions.project.key": null,
+            "bill.key": "60",
+            "glAccount.key": "246",
+            "txnAmount": "100.00",
+            "memo": "Flour",
+            "isSubTotal": null
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "300",
+          "billLine.key": "440",
+          "purchasingTaxDetail.key": "4",
+          "txnTaxAmount": "10.00"
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

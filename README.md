@@ -66,6 +66,9 @@ if (started.ok) {
 - A new credit note or vendor credit is an adjustment below zero. What a credit is used for is set with a payment.
 - A new payment names the ledger account of a bank account. Money from a customer can also go to an account for undeposited funds.
   A payment is made with the method `eft`, has to be for at least one document, and does not change once it is made.
+- A refund to a customer pays back credits and advances, for its whole amount, and does not change once it is made. It goes to the
+  contact that the customer is billed at. What was paid back of a payment that was more than its documents is read as
+  unallocated. The API has no refunds from vendors.
 - A bill below zero cannot be used as a credit in a payment to a vendor. An adjustment can.
 - A new journal entry goes into the journal `GJ`, and needs a memo. It stays a draft or posted, as it was made. It can be deleted
   and not voided.

@@ -20,6 +20,9 @@ to get it as text.
 - An advance is a payment with the id `advance:<key>`, and a payment has the id `payment:<key>`. Drafts are not read. A credit
   that is used in a payment is an allocation of the credit and not of the payment.
 - A payment names its bank account by id. The ledger account is found in the checking, savings and card accounts, in this order.
+- A refund is a customer refund, with an allocation for each credit and each advance in its details. An overpayment in them has no
+  way back to its payment, so it is `unallocated`. The definitions have no refund of a vendor, so `vendor_refund` is absent.
+- A new refund goes to the contact that the customer is billed at, else to the customer's own, since the API wants one.
 - A phone number that is missing is read from the second number or the mobile number, and the tax id of a vendor from its
   person. So clearing one clears each of them.
 - New addresses are refused for a contact that is billed or paid at another person than its default one, also when that address is
@@ -74,3 +77,5 @@ to get it as text.
 28. Whether every company has the journal `GJ`. A company without it refuses each new journal entry.
 29. The state of a payment to a vendor after its reversal. The answer of the action says `reversed`, which the states of a payment
     do not list.
+30. Whether a new customer refund is posted at once with the state `posted`, and whether its total comes from its details. The
+    example gives `baseCurrency.refundAmount` too.

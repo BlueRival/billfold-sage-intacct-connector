@@ -13,6 +13,7 @@ import type {
   CreateOptions,
   Payment,
   PaymentCreate,
+  Refund,
 } from '@billfold/server';
 import { fromMinorUnits } from '@billfold/server';
 import { createError, err, ok } from '@billfold/server/connector';
@@ -71,9 +72,9 @@ const NO_HOLDER = err(
 );
 
 /** The bank account, or the number of the account for undeposited funds, that has the money. */
-async function holderOf(
+export async function holderOf(
   ctx: CallContext,
-  { accountId }: Input,
+  accountId: string | undefined,
   isLoose: boolean,
 ): Promise<Result<Holder>> {
   if (accountId === undefined) {
@@ -140,7 +141,7 @@ export const payWith =
     if (!contact.ok) {
       return contact;
     }
-    const holder = await holderOf(ctx, input, shape.isLoose);
+    const holder = await holderOf(ctx, input.accountId, shape.isLoose);
     if (!holder.ok) {
       return holder;
     }
@@ -164,7 +165,11 @@ interface Takeback<R> {
 }
 
 export const takeBack =
-  <R extends Payment | BillPayment>({ source, reversal, get }: Takeback<R>) =>
+  <R extends Payment | BillPayment | Refund>({
+    source,
+    reversal,
+    get,
+  }: Takeback<R>) =>
   async (ctx: CallContext, key: string): Promise<Result<R>> => {
     const now = await get(ctx, key);
     return !now.ok || now.value.status === 'void'

@@ -190,7 +190,7 @@ export const TAX_RATE = {
       'createdAt',
       'updatedAt',
     ],
-    ['version', 'code'],
+    ['version', 'code', 'reportedLikeId'],
   ),
 } as const;
 
@@ -310,7 +310,7 @@ export const CREDIT = {
   ),
 } as const;
 
-/** A payment does not change once it is made. */
+/** A payment or a refund does not change once it is made. */
 const paymentWrites = (from: readonly string[]): Written => {
   const optional = { update: 'unsupported' } as const;
   return [
@@ -361,6 +361,7 @@ const paidFrom = (from: readonly string[]) =>
 
 export const PAID = paidFrom(['invoice', 'credit_note']);
 export const PAID_OUT = paidFrom(['bill', 'vendor_credit']);
+export const REFUND = paidFrom(['credit_note', 'payment']);
 
 export const JOURNAL_ENTRY = {
   ...READS,

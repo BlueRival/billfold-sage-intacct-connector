@@ -16,6 +16,7 @@ import {
   OWED,
   PAID,
   PAID_OUT,
+  REFUND,
   TAX_RATE,
   TRACKING_CATEGORY,
   TRACKING_OPTION,
@@ -30,6 +31,7 @@ import { billPayments } from './paid';
 import { bills, vendorCredits } from './payable';
 import { creditNotes, invoices } from './receivable';
 import { payments } from './received';
+import { refunds } from './refund';
 import { taxRates } from './tax';
 import { trackingCategories, trackingOptions } from './tracking';
 
@@ -53,9 +55,11 @@ const CAPABILITIES: Adapter['capabilities'] = {
     bill: OWED,
     vendor_credit: CREDIT,
     bill_payment: PAID_OUT,
+    refund: REFUND,
     journal_entry: JOURNAL_ENTRY,
     ledger_line: LEDGER_LINE,
   },
+  absent: ['vendor_refund'],
   reports: {
     trial_balance: ACCRUAL,
     profit_and_loss: ACCRUAL,
@@ -89,6 +93,7 @@ export const adapterOf = (): Adapter => ({
     bill: bills,
     vendor_credit: vendorCredits,
     bill_payment: billPayments,
+    refund: refunds,
     journal_entry: journalEntries,
   },
   ledger,

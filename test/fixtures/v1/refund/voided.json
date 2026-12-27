@@ -1,0 +1,197 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "void",
+  "id": "346",
+  "request": {
+    "key": "346",
+    "reversedDate": "2026-01-03"
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "346",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "customer.key": "1",
+            "refundDate": "2026-01-02",
+            "state": "posted",
+            "txnCurrency.currency": "GBP",
+            "exchangeRate.rate": "1.5",
+            "txnCurrency.refundAmount": "60.00",
+            "financialEntity.id": "BOA",
+            "documentNumber": "R-7",
+            "description": "Paid back"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "773",
+            "customerRefund.key": "346",
+            "arAdvance.key": null,
+            "arAdjustment.key": "68",
+            "negativeInvoice.key": null,
+            "txnRefundAmount": "50.00"
+          },
+          {
+            "key": "774",
+            "customerRefund.key": "346",
+            "arAdvance.key": "41",
+            "arAdjustment.key": null,
+            "negativeInvoice.key": null,
+            "txnRefundAmount": "10.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 2,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "id": "BOA",
+            "accounting.glAccount.key": "9"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": {
+          "key": "346",
+          "id": "REF-1",
+          "state": "voided"
+        },
+        "ia::meta": {
+          "totalCount": 1
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "346",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "customer.key": "1",
+            "refundDate": "2026-01-02",
+            "state": "voided",
+            "txnCurrency.currency": "GBP",
+            "exchangeRate.rate": "1.5",
+            "txnCurrency.refundAmount": "60.00",
+            "financialEntity.id": "BOA",
+            "documentNumber": "R-7",
+            "description": "Paid back"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "773",
+            "customerRefund.key": "346",
+            "arAdvance.key": null,
+            "arAdjustment.key": "68",
+            "negativeInvoice.key": null,
+            "txnRefundAmount": "50.00"
+          },
+          {
+            "key": "774",
+            "customerRefund.key": "346",
+            "arAdvance.key": "41",
+            "arAdjustment.key": null,
+            "negativeInvoice.key": null,
+            "txnRefundAmount": "10.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 2,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "id": "BOA",
+          "accounting.glAccount.key": "9"
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

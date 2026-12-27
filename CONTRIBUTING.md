@@ -22,30 +22,16 @@ The tests need no network and no Sage Intacct account.
 | `npm test`                  | Runs the tests. Fails when coverage is below 90 percent.                                                  |
 | `npm run metrics`           | Runs the tests and records coverage and test time in `.github/metrics.json`.                              |
 | `npm run test:real`         | Packs the package as it is published, installs it, and runs it.                                           |
-| `npm run test:live`         | Runs the live tests against a Sage Intacct test account. See [live tests](#live-tests).                   |
 
 - Write the test first and see it fail.
+- No test calls the vendor. Every vendor call in a test is a mock. A sandbox is used only to find out what the vendor's
+  documentation leaves out, by hand and outside the tests.
 - The code has no `any`, no `unknown`, no type assertion, no `!` after a value, and no function that calls itself. The
   linter refuses each one.
 - A commit runs the formatter, the linter and the type check. GitHub runs every check on each pull request, and the
   tests on every version of Node.js that `engines` in `package.json` allows.
 
 `.github/pipeline.json` holds what GitHub runs, and on which versions of Node.js.
-
-## Live tests
-
-`npm run test:live -- test/live/client.test.ts` runs the client suite of core against a company at Sage Intacct. It makes
-records and leaves some behind, so use a sandbox company that holds nothing else. First run `npm run sign-in`, which signs you
-in to Sage Intacct and writes the credentials file. Both need these variables:
-
-| Variable                        | What it is                                                                              |
-| ------------------------------- | --------------------------------------------------------------------------------------- |
-| `SAGE_INTACCT_CLIENT_ID`        | The client ID of your app.                                                              |
-| `SAGE_INTACCT_CLIENT_SECRET`    | Its client secret.                                                                      |
-| `SAGE_INTACCT_TENANT_ID`        | The id of the test company. `npm run sign-in` prints it, and does not need it.          |
-| `SAGE_INTACCT_CREDENTIALS_FILE` | The file for the saved credentials of a sign-in. Each refresh writes it again.          |
-| `SAGE_INTACCT_REDIRECT_URI`     | Only for `npm run sign-in`: a redirect URI of your app.                                 |
-| `SAGE_INTACCT_RECORD_TO`        | Optional: a file to append each request and answer to. It can hold data of the company. |
 
 ## Open a pull request
 

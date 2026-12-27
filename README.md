@@ -11,7 +11,7 @@
 
 This is the Sage Intacct connector for [Billfold](https://bluerival.com/oss/billfold), on the REST API of Sage Intacct. **It is in
 work, and it is not on npm yet.** It was written from Sage's published definitions and tested with mocked answers only. It is
-released once it has passed the client suite of Billfold on a real company. Billfold is not affiliated with or endorsed by Sage.
+released once a trial company has answered what the documentation leaves out. Billfold is not affiliated with or endorsed by Sage.
 
 - **One export:** the package gives you `sageIntacct`, which you pass to the functions of `@billfold/server`.
 - **One company:** a sign-in reaches one company, with the records of all its entities.

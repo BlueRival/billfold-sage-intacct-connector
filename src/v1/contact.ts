@@ -19,6 +19,7 @@ import type {
 } from '@billfold/server/connector';
 import type { z } from 'zod';
 import { given } from './map/body';
+import type { Mapped } from './map/common';
 import {
   Customer,
   Person,
@@ -26,9 +27,10 @@ import {
   contactFrom,
   customerParty,
   personKeys,
+  placedFrom,
   vendorParty,
 } from './map/contact';
-import type { Party } from './map/contact';
+import type { Party, Placed } from './map/contact';
 import { addressIssues, contactTo } from './map/contact-body';
 import { activeOnly, allOf, getOf, listOf, namedGet, partOf } from './reads';
 import type { Get, Source, Target } from './reads';
@@ -41,9 +43,14 @@ const PEOPLE: Source<Person> = {
   schema: Person,
 };
 
+type PartyOf<V> = (record: V) => Party;
+
 /** Maps customers or vendors, with the people they name. */
 const withPeople =
-  <V>(partyOf: (record: V) => Party): Target<V, Contact>['complete'] =>
+  <V, R>(
+    partyOf: PartyOf<V>,
+    map: (party: Party, people: ReadonlyMap<string, Person>) => Mapped<R>,
+  ): Target<V, R>['complete'] =>
   async (ctx, records) => {
     const parties = records.map(record => partyOf(record));
     const keys = [...new Set(parties.flatMap(party => personKeys(party)))];
@@ -55,7 +62,7 @@ const withPeople =
       return people;
     }
     const byKey = new Map(people.value.map(person => [person.key, person]));
-    return ok(parties.map(party => contactFrom(party, byKey)));
+    return ok(parties.map(party => map(party, byKey)));
   };
 
 const CUSTOMERS: Target<z.infer<typeof Customer>, Contact> = {
@@ -66,7 +73,7 @@ const CUSTOMERS: Target<z.infer<typeof Customer>, Contact> = {
     schema: Customer,
   },
   filtersOf: activeOnly,
-  complete: withPeople(customerParty),
+  complete: withPeople(customerParty, contactFrom),
 };
 
 const VENDORS: Target<z.infer<typeof Vendor>, Contact> = {
@@ -77,7 +84,7 @@ const VENDORS: Target<z.infer<typeof Vendor>, Contact> = {
     schema: Vendor,
   },
   filtersOf: activeOnly,
-  complete: withPeople(vendorParty),
+  complete: withPeople(vendorParty, contactFrom),
 };
 
 type Role = 'customer' | 'vendor';
@@ -99,14 +106,16 @@ const createOf =
     });
 
 const updateOf =
-  <V>(role: Role, target: Target<V, Contact>) =>
+  <V>(role: Role, target: Target<V, Contact>, partyOf: PartyOf<V>) =>
   async (
     ctx: CallContext,
     key: string,
     changes: ContactUpdate,
   ): Promise<Result<Contact>> => {
-    const get = getOf(target);
-    const now = await get(ctx, key);
+    const now = await getOf<V, Placed>({
+      ...target,
+      complete: withPeople(partyOf, placedFrom),
+    })(ctx, key);
     if (!now.ok) {
       return now;
     }
@@ -116,20 +125,24 @@ const updateOf =
       : await changeOne(ctx, target.source, {
           key,
           body: contactTo(role, changes),
-          get,
+          get: getOf(target),
         });
   };
 
 /** What each role does with the records of its object. */
-const writesOf = <V>(role: Role, target: Target<V, Contact>) => ({
+const writesOf = <V>(
+  role: Role,
+  target: Target<V, Contact>,
+  partyOf: PartyOf<V>,
+) => ({
   create: createOf(role, target),
-  update: updateOf(role, target),
+  update: updateOf(role, target, partyOf),
   delete: deleteOf(target),
 });
 
 const ROLES = {
-  customer: writesOf('customer', CUSTOMERS),
-  vendor: writesOf('vendor', VENDORS),
+  customer: writesOf('customer', CUSTOMERS, customerParty),
+  vendor: writesOf('vendor', VENDORS, vendorParty),
 } as const;
 
 /** The writes for the role that an id names, by its name. */

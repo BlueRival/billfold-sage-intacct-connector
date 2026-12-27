@@ -295,6 +295,26 @@ describe('a write of a contact', () => {
     expect(bodies(sent)[1]?.[2]).toEqual({ status: 'inactive' });
   });
 
+  const NO_PHONE = { phone1: null, phone2: null, mobile: null };
+  it.each([
+    ['customer:24', { phone: '' }, {}, NO_PHONE],
+    ['customer:24', { taxNumber: '' }, {}, { tax: { taxId: null } }],
+    ['vendor:24', { taxNumber: '' }, { taxId: null }, { tax: { taxId: null } }],
+  ])(
+    'of %s with %o clears all that is read',
+    async (key, changes, top, inner) => {
+      const { sent } = await updateContact(key, changes, [
+        pageOf([customer()]),
+        made('24'),
+        pageOf([customer()]),
+      ]);
+      expect(bodies(sent)[1]?.[2]).toEqual({
+        ...top,
+        contacts: { default: inner },
+      });
+    },
+  );
+
   it('clears the address that is left out', async () => {
     const { sent } = await updateContact('vendor:24', { addresses: [] }, [
       pageOf([customer({ 'contacts.default.key': '1' })]),
@@ -324,6 +344,24 @@ describe('a write of a contact', () => {
         pageOf([person('1'), person('2')]),
       ],
       'unsupported',
+    ],
+    [
+      'customer:24',
+      [
+        pageOf([
+          customer({
+            'contacts.default.key': '1',
+            'contacts.billTo.key': '2',
+          }),
+        ]),
+        pageOf([{ key: '1' }, person('2')]),
+      ],
+      'unsupported',
+    ],
+    [
+      'customer:24',
+      [pageOf([customer({ currency: 'pounds' })])],
+      'response_invalid',
     ],
     ['customer:24', [pageOf([])], 'not_found'],
     ['24', [], 'not_found'],

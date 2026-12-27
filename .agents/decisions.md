@@ -20,6 +20,11 @@ to get it as text.
 - An advance is a payment with the id `advance:<key>`, and a payment has the id `payment:<key>`. Drafts are not read. A credit
   that is used in a payment is an allocation of the credit and not of the payment.
 - A payment names its bank account by id. The ledger account is found in the checking, savings and card accounts, in this order.
+- A phone number that is missing is read from the second number or the mobile number, and the tax id of a vendor from its
+  person. So clearing one clears each of them.
+- New addresses are refused for a contact that is billed or paid at another person than its default one, also when that address is
+  the only one.
+- A change of a document names its currency only beside a new exchange rate.
 - Reports are computed by core from ledger lines, since the API makes its own only as files. The ledger lines are the journal entry
   lines of the journals and adjustment journals of the accrual book.
 - Journal entries are those of the module `2.GL`. A reversed entry stays posted, since its reversal is a second entry with a date

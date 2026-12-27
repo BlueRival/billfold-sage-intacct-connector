@@ -4,8 +4,11 @@
 // - `country` is deprecated, and isoCountryCode wins over it, so only the code is written.
 // - The addresses that are sent replace those there, so every part that is left out is cleared. Only the
 //   one billing address of the default contact can be written.
+// - A phone number that is missing is read from the next field, and the tax id of a vendor from its
+//   person, so clearing one clears each of them.
 
 import type { BillfoldError, Contact, ContactUpdate } from '@billfold/server';
+import type { Placed } from './contact';
 import { STATUSES, given, group } from './body';
 import type { Body } from './body';
 
@@ -36,13 +39,13 @@ function addressTo(address: Partial<Address> = {}): Body {
   });
 }
 
-/** Why the addresses of a write cannot be written. `now` is the contact as it is, for a change. */
+/** Why the addresses of a change cannot be written to the contact as it is. */
 export const addressIssues = (
   { addresses }: ContactUpdate,
-  now?: Contact,
+  { contact, isBilledApart }: Placed,
 ): Issues =>
   addresses !== undefined &&
-  now?.addresses.some(({ kind }) => kind !== 'billing') === true
+  (isBilledApart || contact.addresses.some(({ kind }) => kind !== 'billing'))
     ? [
         {
           path: 'addresses',
@@ -60,8 +63,12 @@ const personTo = (role: Role, fields: ContactUpdate): Body | undefined =>
     lastName: fields.lastName,
     email1: fields.email,
     phone1: fields.phone,
+    ...(fields.phone === '' ? { phone2: '', mobile: '' } : {}),
     URL1: fields.website,
-    tax: role === 'customer' ? group({ taxId: fields.taxNumber }) : undefined,
+    tax:
+      role === 'customer' || fields.taxNumber === ''
+        ? group({ taxId: fields.taxNumber })
+        : undefined,
     mailingAddress:
       fields.addresses === undefined
         ? undefined

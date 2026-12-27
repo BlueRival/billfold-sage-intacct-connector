@@ -170,7 +170,7 @@ describe('a change of a document', () => {
     const { sent } = await update({ memo: '' }, [...read(), MADE, ...read()]);
     expect(bodies(sent)[3]).toEqual([
       'objects/accounts-receivable/invoice/292',
-      { currency: { txnCurrency: 'USD' }, description: null },
+      { description: null },
     ]);
     expect(sent[3]?.retrySafe).toBe(true);
   });
@@ -193,13 +193,12 @@ describe('a change of a document', () => {
   it('posts a draft with an action', async () => {
     const { found, sent } = await update({ post: true }, [
       ...read({ state: 'draft' }),
-      MADE,
       ...read({ state: 'draft' }),
       MADE,
       ...read(),
     ]);
     expect(found.ok && found.value.status).toBe('open');
-    expect(bodies(sent)[7]).toEqual([
+    expect(bodies(sent)[6]).toEqual([
       'workflows/accounts-receivable/invoice/submit',
       { key: '292' },
     ]);

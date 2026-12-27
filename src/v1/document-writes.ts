@@ -20,6 +20,7 @@ import type { Kind } from './document';
 import { given } from './map/body';
 import type { Body } from './map/body';
 import { isTracked, lineTo, withoutLine } from './map/document-body';
+import type { Head } from './map/document-body';
 import type { Get } from './reads';
 import { contactIdOf, taxSolutionOf } from './references';
 import { actOn, changeOne, createOne, reverse } from './writes';
@@ -105,6 +106,23 @@ async function linesOf(
     : solution;
 }
 
+/** The fields of the document apart from its lines. */
+const headOf = (fields: Fields, contact: string | undefined): Head => {
+  const { currency, exchangeRate: rate, old } = fields;
+  // A document keeps its currency, so a change names it only beside a new rate.
+  const isNamed = old === undefined || rate !== undefined;
+  return {
+    number: fields.number,
+    contact,
+    date: fields.issueDate,
+    dueDate: fields.dueDate,
+    currency: isNamed ? currency : undefined,
+    rate,
+    reference: fields.reference,
+    memo: fields.memo,
+  };
+};
+
 async function bodyOf<R>(
   ctx: CallContext,
   place: Place<R>,
@@ -121,16 +139,7 @@ async function bodyOf<R>(
   const lines = await linesOf(ctx, place, fields);
   return lines.ok
     ? ok({
-        ...shape.head({
-          number: fields.number,
-          contact: contact.value,
-          date: fields.issueDate,
-          dueDate: fields.dueDate,
-          currency: fields.currency,
-          rate: fields.exchangeRate,
-          reference: fields.reference,
-          memo: fields.memo,
-        }),
+        ...shape.head(headOf(fields, contact.value)),
         ...lines.value,
       })
     : lines;

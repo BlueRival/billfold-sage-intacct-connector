@@ -131,16 +131,18 @@ const firstOf = (...texts: readonly Text[]): Text =>
 
 type People = ReadonlyMap<string, Person>;
 
-function addressesOf(
-  { main, billing, shipping }: Party,
-  people: People,
-): readonly object[] {
+/** Whether the address to bill or to pay is the one of another contact than the default one. */
+const isApart = ({ main, billing }: Party): boolean =>
+  firstOf(billing) !== undefined && billing !== main;
+
+function addressesOf(party: Party, people: People): readonly object[] {
+  const { main, billing, shipping } = party;
   const personOf = (key: Text) => people.get(key ?? '');
-  const isApart = firstOf(billing) !== undefined && billing !== main;
+  const isOther = isApart(party);
   return [
-    ...addressOf('billing', personOf(isApart ? billing : main)),
+    ...addressOf('billing', personOf(isOther ? billing : main)),
     ...addressOf('shipping', personOf(shipping)),
-    ...addressOf('other', isApart ? personOf(main) : undefined),
+    ...addressOf('other', isOther ? personOf(main) : undefined),
   ];
 }
 
@@ -173,4 +175,17 @@ export function contactFrom(party: Party, people: People): Mapped<Contact> {
       addresses: addressesOf(party, people),
     }),
   ).data;
+}
+
+/** A contact, and whether its billing address belongs to another person than the default one. */
+export interface Placed {
+  readonly contact: Contact;
+  readonly isBilledApart: boolean;
+}
+
+export function placedFrom(party: Party, people: People): Mapped<Placed> {
+  const contact = contactFrom(party, people);
+  return contact === undefined
+    ? undefined
+    : { contact, isBilledApart: isApart(party) };
 }

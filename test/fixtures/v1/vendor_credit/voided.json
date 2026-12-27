@@ -1,0 +1,227 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "void",
+  "id": "adjustment:388",
+  "request": {
+    "key": "388",
+    "reverseDate": "2026-01-03"
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "388",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "adjustmentNumber": "D-7",
+            "vendor.key": "51",
+            "createdDate": "2026-01-02",
+            "state": "posted",
+            "currency.txnCurrency": "GBP",
+            "currency.exchangeRate": 1.5,
+            "referenceNumber": "PO-9",
+            "description": "January",
+            "txnTotalEntered": "-440.00",
+            "txnTotalDue": "-440.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "3686",
+            "apAdjustment.key": "388",
+            "glAccount.key": "254",
+            "txnAmount": "-400.00",
+            "memo": "Bread",
+            "dimensions.item.key": "5",
+            "dimensions.department.key": "28",
+            "dimensions.location.key": null,
+            "dimensions.class.key": null,
+            "dimensions.project.key": null
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "3688",
+            "adjustmentLine.key": "3686",
+            "purchasingTaxDetail.key": "20",
+            "txnTaxAmount": "-40.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [],
+        "ia::meta": {
+          "totalCount": 0,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": {
+          "key": "388",
+          "id": "388",
+          "state": "reversed"
+        },
+        "ia::meta": {
+          "totalCount": 1
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "388",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "adjustmentNumber": "D-7",
+            "vendor.key": "51",
+            "createdDate": "2026-01-02",
+            "state": "reversed",
+            "currency.txnCurrency": "GBP",
+            "currency.exchangeRate": 1.5,
+            "referenceNumber": "PO-9",
+            "description": "January",
+            "txnTotalEntered": "-440.00",
+            "txnTotalDue": "-440.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "3686",
+            "apAdjustment.key": "388",
+            "glAccount.key": "254",
+            "txnAmount": "-400.00",
+            "memo": "Bread",
+            "dimensions.item.key": "5",
+            "dimensions.department.key": "28",
+            "dimensions.location.key": null,
+            "dimensions.class.key": null,
+            "dimensions.project.key": null
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "3688",
+            "adjustmentLine.key": "3686",
+            "purchasingTaxDetail.key": "20",
+            "txnTaxAmount": "-40.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [],
+      "ia::meta": {
+        "totalCount": 0,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

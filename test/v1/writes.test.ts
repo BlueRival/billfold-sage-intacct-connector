@@ -108,6 +108,13 @@ describe('a new account', () => {
 });
 
 describe('a change of an account', () => {
+  it('of nothing only reads it', async () => {
+    const { http, sent } = mockHttp([pageOf([account()])]);
+    const found = await accounts.update(callContext(http), id('9'), {});
+    expect(found.ok).toBe(true);
+    expect(sent).toHaveLength(1);
+  });
+
   it('sends what changes, and reads the account', async () => {
     const { http, sent } = mockHttp([
       made('9'),

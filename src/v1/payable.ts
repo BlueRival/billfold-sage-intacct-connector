@@ -3,11 +3,49 @@
 // `createdDate`, which the user gives. The day on which the record was made is in `audit`.
 
 import { Bill, VendorCredit } from '@billfold/server';
-import { DIMENSIONS, META, documentsOf } from './document';
+import type { HandlerOf } from '@billfold/server/connector';
+import { DIMENSIONS } from './dimensions';
+import { META, documentsOf } from './document';
 import type { Kind } from './document';
+import { given, group } from './map/body';
+import type { Body } from './map/body';
+import { rateTo, refTo } from './map/document-body';
+import type { Head } from './map/document-body';
 import { Header, Line, TaxEntry } from './map/document';
 import { namedSource } from './named';
 import { payableUses } from './use';
+
+const billHead = (head: Head): Body =>
+  given({
+    billNumber: head.number,
+    vendor: refTo('id', head.contact),
+    createdDate: head.date,
+    dueDate: head.dueDate,
+    currency: group({
+      txnCurrency: head.currency,
+      exchangeRate: group({ rate: rateTo(head.rate) }),
+    }),
+    referenceNumber: head.reference,
+    description: head.memo,
+  });
+
+const adjustmentHead = (head: Head): Body =>
+  given({
+    adjustmentNumber: head.number,
+    vendor: refTo('id', head.contact),
+    createdDate: head.date,
+    currency: group({
+      txnCurrency: head.currency,
+      exchangeRate: rateTo(head.rate),
+    }),
+    referenceNumber: head.reference,
+    description: head.memo,
+  });
+
+const PAYABLE = {
+  amount: (txnAmount: string): Body => ({ txnAmount }),
+  detail: 'purchasingTaxDetail',
+} as const;
 
 const BILL: Kind = {
   header: namedSource(
@@ -56,6 +94,8 @@ const BILL: Kind = {
   taxOf: 'billLine.key',
   uses: payableUses('inlineBill.key', 'txnCurrency.inlineAmount'),
   role: { contact: 'vendor', tax: 'purchases', name: 'bill' },
+  shape: { head: billHead, ...PAYABLE },
+  reversal: 'reverseDate',
 };
 
 const VENDOR_ADJUSTMENT: Kind = {
@@ -111,11 +151,17 @@ const VENDOR_ADJUSTMENT: Kind = {
   taxOf: 'adjustmentLine.key',
   uses: payableUses('apDebitAdjustment.key', 'txnCurrency.adjustmentAmount'),
   role: { contact: 'vendor', tax: 'purchases', name: 'adjustment' },
+  shape: { head: adjustmentHead, ...PAYABLE },
+  reversal: 'reverseDate',
 };
 
-export const bills = documentsOf([BILL, VENDOR_ADJUSTMENT], false, Bill);
+export const bills = documentsOf(
+  [BILL, VENDOR_ADJUSTMENT],
+  false,
+  Bill,
+) satisfies HandlerOf<'bill'>;
 export const vendorCredits = documentsOf(
   [VENDOR_ADJUSTMENT, BILL],
   true,
   VendorCredit,
-);
+) satisfies HandlerOf<'vendor_credit'>;

@@ -257,22 +257,56 @@ const NOT_IN_DOCUMENT = [
   'lines.discountPercent',
 ] as const;
 
+const POSTS = { createModes: ['draft', 'posted'] } as const;
+
+// A line needs an account, and every document has a number, unless the company numbers them itself.
+const DOCUMENT_WRITES: Written = [
+  ['number', {}],
+  ['contactId', NEEDED],
+  ['issueDate', NEEDED],
+  ['currency', NEEDED],
+  ['exchangeRate', {}],
+  ['taxMode', { ...NEEDED, values: ['exclusive', 'none'] }],
+  ['reference', {}],
+  ['memo', {}],
+  ['lines', NEEDED],
+  ['lines.description', {}],
+  ['lines.itemId', {}],
+  ['lines.accountId', NEEDED],
+  ['lines.amount', NEEDED],
+  ['lines.taxRateId', {}],
+  ['lines.taxAmount', {}],
+  ['lines.tracking', NEEDED],
+  ['lines.tracking.categoryId', NEEDED],
+  ['lines.tracking.optionId', NEEDED],
+];
+
 export const OWED = {
   ...READS,
-  fields: readOnly([...DOCUMENT, 'dueDate'], NOT_IN_DOCUMENT),
+  ...KEYED,
+  ...POSTS,
+  fields: written(readOnly([...DOCUMENT, 'dueDate'], NOT_IN_DOCUMENT), [
+    ...DOCUMENT_WRITES,
+    ['dueDate', NEEDED],
+  ]),
 } as const;
 
 export const CREDIT = {
   ...READS,
-  fields: readOnly(
-    [
-      ...DOCUMENT,
-      'allocations',
-      'allocations.documentId',
-      'allocations.amount',
-      'allocations.date',
-    ],
-    NOT_IN_DOCUMENT,
+  ...KEYED,
+  ...POSTS,
+  fields: written(
+    readOnly(
+      [
+        ...DOCUMENT,
+        'allocations',
+        'allocations.documentId',
+        'allocations.amount',
+        'allocations.date',
+      ],
+      NOT_IN_DOCUMENT,
+    ),
+    DOCUMENT_WRITES,
   ),
 } as const;
 

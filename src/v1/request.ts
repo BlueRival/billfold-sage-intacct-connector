@@ -43,6 +43,10 @@ interface Write {
   readonly key?: string | undefined;
 }
 
+/** Whether a write sent twice does no more than once. A line without a key is added each time. */
+const isRepeatable = (method: Write['method'], body: Write['body']): boolean =>
+  method === 'DELETE' || (method === 'PATCH' && body?.['lines'] === undefined);
+
 /** A write to an object. One that makes a record is sent again only with a key. */
 export const objectWrite = (
   operation: string,
@@ -56,5 +60,19 @@ export const objectWrite = (
   },
   ...(body === undefined ? {} : { body: { kind: 'json', value: body } }),
   operation,
-  retrySafe: method !== 'POST' || key !== undefined,
+  retrySafe: isRepeatable(method, body) || key !== undefined,
+});
+
+/** Runs an action of a workflow, for example `accounts-receivable/invoice/reverse`. */
+export const workflowRun = (
+  operation: string,
+  path: string,
+  value: Readonly<Record<string, JsonValue>>,
+): HttpRequest => ({
+  method: 'POST',
+  url: `${BASE}/workflows/${path}`,
+  headers: { accept: 'application/json' },
+  body: { kind: 'json', value },
+  operation,
+  retrySafe: false,
 });

@@ -1,0 +1,222 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "create",
+  "input": {
+    "number": "D-7",
+    "contactId": "vendor:51",
+    "issueDate": "2026-01-02",
+    "dueDate": "2026-02-01",
+    "currency": "GBP",
+    "exchangeRate": "1.5",
+    "taxMode": "exclusive",
+    "reference": "PO-9",
+    "memo": "January",
+    "lines": [
+      {
+        "description": "Bread",
+        "itemId": "5",
+        "accountId": "254",
+        "amount": 40000,
+        "taxRateId": "purchases:20",
+        "taxAmount": 4000,
+        "tracking": [
+          {
+            "categoryId": "department",
+            "optionId": "department:28"
+          }
+        ]
+      }
+    ],
+    "post": true
+  },
+  "request": {
+    "billNumber": "D-7",
+    "vendor": {
+      "id": "C-1"
+    },
+    "createdDate": "2026-01-02",
+    "dueDate": "2026-02-01",
+    "currency": {
+      "txnCurrency": "GBP",
+      "exchangeRate": {
+        "rate": 1.5
+      }
+    },
+    "referenceNumber": "PO-9",
+    "description": "January",
+    "taxSolution": {
+      "key": "1"
+    },
+    "lines": [
+      {
+        "txnAmount": "400.00",
+        "glAccount": {
+          "key": "254"
+        },
+        "memo": "Bread",
+        "dimensions": {
+          "department": {
+            "key": "28"
+          },
+          "item": {
+            "key": "5"
+          }
+        },
+        "taxEntries": [
+          {
+            "purchasingTaxDetail": {
+              "key": "20"
+            },
+            "txnTaxAmount": "40.00"
+          }
+        ]
+      }
+    ],
+    "state": "posted"
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "51",
+            "id": "C-1"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "20",
+            "taxSolution.key": "1"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": {
+          "key": "301",
+          "id": "301"
+        },
+        "ia::meta": {
+          "totalCount": 1
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "301",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "billNumber": "D-7",
+            "vendor.key": "51",
+            "createdDate": "2026-01-02",
+            "dueDate": "2026-02-01",
+            "state": "posted",
+            "currency.txnCurrency": "GBP",
+            "currency.exchangeRate.rate": 1.5,
+            "referenceNumber": "PO-9",
+            "description": "January",
+            "totalTxnAmount": "440.00",
+            "totalTxnAmountDue": "440.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "2802",
+            "bill.key": "301",
+            "glAccount.key": "254",
+            "txnAmount": "400.00",
+            "memo": "Bread",
+            "isSubTotal": null,
+            "dimensions.item.key": "5",
+            "dimensions.department.key": "28",
+            "dimensions.location.key": null,
+            "dimensions.class.key": null,
+            "dimensions.project.key": null
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "2804",
+          "billLine.key": "2802",
+          "purchasingTaxDetail.key": "20",
+          "txnTaxAmount": "40.00"
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

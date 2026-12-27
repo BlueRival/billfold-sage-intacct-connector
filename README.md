@@ -25,7 +25,10 @@ real company. It is released once it has passed the client suite of Billfold the
 
 ## Known gaps
 
-- Accounts, items and contacts can be written. Nothing else is yet.
+- Accounts, items, contacts, invoices, bills and their credits can be written. Payments and journal entries are not yet.
+- A new credit note or vendor credit is an adjustment below zero. What a credit is used for is set with a payment.
+- A document is written with amounts without tax, and each line needs an account. A posted document is voided as of today, or as
+  of the day after it when that is later.
 - A new account has one of six types: current asset, current liability, receivable, payable, income or expense. For income and
   expense, the company must have exactly one account that the year closes into.
 - A new item is not counted in stock. A new contact is a customer or a vendor, with one billing address at most.

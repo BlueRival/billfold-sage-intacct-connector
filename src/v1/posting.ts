@@ -1,7 +1,7 @@
 // The lines of the general ledger, which journal entries and ledger lines are both made of. The pages
 // this was written from are in map/journal.ts.
 
-import { TRACKED } from './document';
+import { TRACKED } from './dimensions';
 import { Posting } from './map/journal';
 import { namedSource } from './named';
 

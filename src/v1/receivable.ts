@@ -2,11 +2,43 @@
 // adjustment has no due date. The pages this was written from are in map/document.ts.
 
 import { CreditNote, Invoice } from '@billfold/server';
-import { DIMENSIONS, META, documentsOf } from './document';
+import type { HandlerOf } from '@billfold/server/connector';
+import { DIMENSIONS } from './dimensions';
+import { META, documentsOf } from './document';
 import type { Kind } from './document';
+import { given, group } from './map/body';
+import type { Body } from './map/body';
+import { rateTo, refTo } from './map/document-body';
+import type { Head } from './map/document-body';
 import { Header, Line, TaxEntry } from './map/document';
 import { namedSource } from './named';
 import { receivableUses } from './use';
+
+const invoiceHead = (head: Head): Body =>
+  given({
+    invoiceNumber: head.number,
+    customer: refTo('id', head.contact),
+    invoiceDate: head.date,
+    dueDate: head.dueDate,
+    currency: group({
+      txnCurrency: head.currency,
+      exchangeRate: group({ rate: rateTo(head.rate) }),
+    }),
+    referenceNumber: head.reference,
+    description: head.memo,
+  });
+
+const adjustmentHead = (head: Head): Body =>
+  given({
+    adjustmentNumber: head.number,
+    customer: refTo('id', head.contact),
+    createdDate: head.date,
+    txnCurrency: group({ currency: head.currency }),
+    // The rate of an adjustment is text, and the one of an invoice a number.
+    exchangeRate: group({ rate: head.rate }),
+    documentNumber: head.reference,
+    description: head.memo,
+  });
 
 const INVOICE: Kind = {
   header: namedSource(
@@ -58,6 +90,12 @@ const INVOICE: Kind = {
     'txnCurrency.negativeInvoiceAmount',
   ),
   role: { contact: 'customer', tax: 'sales', name: 'invoice' },
+  shape: {
+    head: invoiceHead,
+    amount: txnAmount => ({ txnAmount }),
+    detail: 'orderEntryTaxDetail',
+  },
+  reversal: 'reversedDate',
 };
 
 const CUSTOMER_ADJUSTMENT: Kind = {
@@ -110,15 +148,21 @@ const CUSTOMER_ADJUSTMENT: Kind = {
   total: 'txnCurrency.totalEntered',
   uses: receivableUses('arAdjustment.key', 'txnCurrency.adjustmentAmount'),
   role: { contact: 'customer', tax: 'sales', name: 'adjustment' },
+  shape: {
+    head: adjustmentHead,
+    amount: (amount, currency) => ({ txnCurrency: { amount, currency } }),
+    detail: 'orderEntryTaxDetail',
+  },
+  reversal: 'reversedDate',
 };
 
 export const invoices = documentsOf(
   [INVOICE, CUSTOMER_ADJUSTMENT],
   false,
   Invoice,
-);
+) satisfies HandlerOf<'invoice'>;
 export const creditNotes = documentsOf(
   [CUSTOMER_ADJUSTMENT, INVOICE],
   true,
   CreditNote,
-);
+) satisfies HandlerOf<'credit_note'>;

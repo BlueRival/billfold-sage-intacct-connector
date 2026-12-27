@@ -59,3 +59,7 @@ to get it as text.
 21. Whether a null in a PATCH clears each text field. The manual marks some of them as nullable.
 22. The error codes for a number or a name that is in use, and for a record that is in use. Until they are known, each is
     `rejected` with the reason `other`.
+23. Whether an invoice takes a customer by key. The manual requires the id, so a write reads the id first.
+24. Whether a document in another currency needs the type of its exchange rate beside the rate, and whether a new one can be sent
+    as `posted` in a company that asks for approval.
+25. Whether the date of a reversal can be the day after the document when that day is in the future.

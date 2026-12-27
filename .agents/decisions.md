@@ -17,6 +17,9 @@ to get it as text.
   which object a document comes from: `invoice:<key>` or `adjustment:<key>`.
 - The tax of a document is its total less its lines, since the API gives no total of the tax.
 - What a credit was used for comes from the payment details, without those of a draft or reversed payment.
+- An advance is a payment with the id `advance:<key>`, and a payment has the id `payment:<key>`. Drafts are not read. A credit
+  that is used in a payment is an allocation of the credit and not of the payment.
+- A payment names its bank account by id. The ledger account is found in the checking, savings and card accounts, in this order.
 - Reports are computed by core from ledger lines.
 
 ## Not settled: each needs a real company
@@ -37,3 +40,6 @@ to get it as text.
 9. Whether the total of an invoice includes the retainage of a construction company.
 10. How many keys an `$in` filter takes.
 11. Whether a document of a company with one currency names its currency. When it does not, the one of the company is used.
+12. Whether the total of a payment (`txnCurrency.totalAmount`) leaves out the credits that are used in it.
+13. Whether a later use of an advance is under `postedAdvance` of the payment details, and how a later use of an overpayment
+    can be traced to its payment.

@@ -12,6 +12,7 @@ import {
   CREDIT,
   ITEM,
   OWED,
+  PAID,
   TAX_RATE,
   TRACKING_CATEGORY,
   TRACKING_OPTION,
@@ -21,6 +22,7 @@ import { company } from './company';
 import { contacts } from './contact';
 import { items } from './item';
 import { creditNotes, invoices } from './receivable';
+import { payments } from './received';
 import { taxRates } from './tax';
 import { trackingCategories, trackingOptions } from './tracking';
 
@@ -37,6 +39,7 @@ const CAPABILITIES: Adapter['capabilities'] = {
     tracking_option: TRACKING_OPTION,
     invoice: OWED,
     credit_note: CREDIT,
+    payment: PAID,
   },
   reports: {},
 };
@@ -60,5 +63,6 @@ export const adapterOf = (): Adapter => ({
     tracking_option: trackingOptions,
     invoice: invoices,
     credit_note: creditNotes,
+    payment: payments,
   },
 });

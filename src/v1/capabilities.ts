@@ -199,3 +199,29 @@ export const CREDIT = {
     NOT_IN_DOCUMENT,
   ),
 } as const;
+
+export const PAID = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'createdAt',
+      'updatedAt',
+      'contactId',
+      'date',
+      'status',
+      'currency',
+      'exchangeRate',
+      'amount',
+      'accountId',
+      'reference',
+      'memo',
+      'allocations',
+      'allocations.documentType',
+      'allocations.documentId',
+      'allocations.amount',
+      'unallocated',
+    ],
+    ['version'],
+  ),
+} as const;

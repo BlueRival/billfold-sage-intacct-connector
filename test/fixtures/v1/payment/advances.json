@@ -1,0 +1,58 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "list",
+  "input": {
+    "cursor": "eyJjb25uZWN0b3JJZCI6InNhZ2UtaW50YWNjdCIsImFkYXB0ZXJJZCI6InYxIiwiY3Vyc29yIjoiZXlKMklqb3hMQ0p3WVhKMElqb3hMQ0p6ZEdGeWRDSTZNWDAifQ"
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "1169",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "customer.key": "8",
+            "paymentInformation.receiptDate": "2026-01-09",
+            "state": "posted",
+            "paymentInformation.currency.txnCurrency": "USD",
+            "paymentInformation.currency.exchangeRate": 1,
+            "txnTotalEntered": "10.00",
+            "paymentInformation.totalTxnAmountDue": "10.00",
+            "glAccount.key": "356",
+            "paymentInformation.financialEntity.id": null,
+            "referenceNumber": "AD-1",
+            "description": "Deposit"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [],
+      "ia::meta": {
+        "totalCount": 0,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

@@ -10,10 +10,13 @@
 //   total less its lines, so the three always agree. A line that the system made for tax (`tax`) is part
 //   of that tax and not a line. A line with several tax entries has their sum and no tax rate.
 
-import { toMinorUnits } from '@billfold/server';
 import type { CurrencyCode, DocumentStatus } from '@billfold/server';
 import { z } from 'zod';
+import { amountsIn, sum } from './amount';
+import type { Amount } from './amount';
 import { present } from './common';
+import { creditAllocations } from './use';
+import type { Use } from './use';
 
 const Text = z.string().optional();
 
@@ -59,14 +62,6 @@ export const TaxEntry = z.object({
 });
 export type TaxEntry = z.infer<typeof TaxEntry>;
 
-/** A part of a credit that was used for a document. */
-export interface Used {
-  readonly credit: string;
-  readonly documentId: string;
-  readonly amount: string;
-  readonly date: string | undefined;
-}
-
 /** Whether the document is owed by a customer or to a vendor, and whether it is a credit. */
 export interface Role {
   /** What the id of the contact and of a tax rate starts with. */
@@ -83,7 +78,7 @@ export interface Parts {
   readonly currency: CurrencyCode;
   readonly lines: readonly Line[];
   readonly taxes: readonly TaxEntry[];
-  readonly used: readonly Used[];
+  readonly uses: readonly Use[];
 }
 
 const STATUS: Readonly<Record<string, DocumentStatus>> = {
@@ -100,24 +95,6 @@ const STATUS: Readonly<Record<string, DocumentStatus>> = {
   reversed: 'void',
   reversal: 'void',
 };
-
-/** Amounts of one document. One that cannot be read is NaN, which no unified schema takes. */
-export type Amount = (text: string) => number;
-
-/** Reads amounts in minor units, turned around for a credit. */
-export const amountsIn =
-  (currency: CurrencyCode, credit = false): Amount =>
-  text => {
-    const read = toMinorUnits(text, currency);
-    if (!read.ok) {
-      return Number.NaN;
-    }
-    // Adding 0 turns minus zero into zero.
-    return (credit ? -read.value : read.value) + 0;
-  };
-
-const sum = (amounts: readonly number[]): number =>
-  amounts.reduce((total, amount) => total + amount, 0);
 
 const DIMENSIONS = ['department', 'location', 'class', 'project'] as const;
 
@@ -168,14 +145,6 @@ interface LineContext {
   readonly role: Role;
 }
 
-// An allocation is positive, whatever the sign of the document that it pays.
-const allocationFrom = (used: Used, amount: Amount): object =>
-  present({
-    documentId: used.documentId,
-    amount: Math.abs(amount(used.amount)),
-    date: used.date,
-  });
-
 // The fields that hold amounts. The tax is what the total has more than the lines.
 function amountFields(parts: Parts, amount: Amount, role: Role): object {
   const { header, taxes } = parts;
@@ -195,7 +164,7 @@ function amountFields(parts: Parts, amount: Amount, role: Role): object {
 
 /** The fields of the unified document. */
 export function documentFrom(parts: Parts, role: Role): object {
-  const { header, currency, used } = parts;
+  const { header, currency, uses } = parts;
   const amount = amountsIn(currency, role.credit);
   return present({
     id: `${role.name}:${header.key}`,
@@ -212,7 +181,7 @@ export function documentFrom(parts: Parts, role: Role): object {
     ...amountFields(parts, amount, role),
     // A credit has uses where a document that is owed has a due date.
     ...(role.credit
-      ? { allocations: used.map(part => allocationFrom(part, amount)) }
+      ? { allocations: creditAllocations(uses, amount) }
       : { dueDate: header.dueDate }),
   });
 }

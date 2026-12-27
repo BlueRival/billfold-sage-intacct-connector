@@ -1,0 +1,86 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "get",
+  "id": "payment:464",
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "464",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "customer.key": "8",
+            "paymentSummary.receiptDate": "2026-01-10",
+            "state": "complete",
+            "txnCurrency.currency": "USD",
+            "exchangeRate.rate": 1,
+            "txnCurrency.totalAmount": "250.00",
+            "undepositedGLAccount.key": null,
+            "financialEntity.id": "MAIN",
+            "documentNumber": "1567",
+            "description": "January order"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "127",
+            "arPayment.key": "464",
+            "arPayment.state": "complete",
+            "paymentDate": "2026-01-10",
+            "arInvoice.key": "292",
+            "positiveAdjustment.key": null,
+            "txnCurrency.paymentAmount": "250.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "id": "MAIN",
+          "accounting.glAccount.key": "256"
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

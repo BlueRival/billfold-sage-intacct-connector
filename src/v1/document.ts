@@ -4,18 +4,18 @@
 // for. Two objects hold documents, and the id says which: `invoice:<key>` or `adjustment:<key>`. The sign
 // of the total decides whether a document is a credit, so each list asks for one sign.
 
-import { CurrencyCode } from '@billfold/server';
+import type { CurrencyCode } from '@billfold/server';
 import { ok } from '@billfold/server/connector';
 import type { CallContext, Result } from '@billfold/server/connector';
 import type { z } from 'zod';
-import { company } from './company';
-import { usesOf } from './detail';
-import type { Ledger } from './detail';
+import { currenciesOf } from './currency';
 import type { Mapped } from './map/common';
 import { documentFrom } from './map/document';
 import type { Header, Line, Parts, Role, TaxEntry } from './map/document';
 import { allOf, namedReads } from './reads';
 import type { Filter, Reads, Source, Target } from './reads';
+import { usesOf } from './use';
+import type { Uses } from './use';
 
 /** One object that holds documents, with the objects of its lines and of their tax entries. */
 export interface Kind {
@@ -28,9 +28,8 @@ export interface Kind {
   readonly tax: Source<TaxEntry>;
   /** The field of a tax entry that holds the key of its line. */
   readonly taxOf: string;
-  readonly ledger: Ledger;
-  /** The field of a payment detail that holds the key of a credit of this object. */
-  readonly creditOf: string;
+  /** Where the uses of a credit of this object are. */
+  readonly uses: Uses;
   readonly role: Omit<Role, 'credit'>;
 }
 
@@ -77,50 +76,32 @@ async function restOf(
   if (!taxes.ok) {
     return taxes;
   }
-  const used = credit
-    ? await usesOf(ctx, kind.ledger, inKeys(kind.creditOf, headers))
-    : ok([]);
-  return used.ok
-    ? ok({ lines: lines.value, taxes: taxes.value, used: used.value })
-    : used;
-}
-
-/** The currency of each document. The one of the company is read only when a document names none. */
-async function currenciesOf(
-  ctx: CallContext,
-  headers: readonly Header[],
-): Promise<Result<(header: Header) => string>> {
-  if (headers.every(({ currency }) => currency !== undefined)) {
-    return ok(({ currency = '' }) => currency);
-  }
-  const found = await company.get(ctx);
-  return found.ok
-    ? ok(({ currency = found.value.homeCurrency }) => currency)
-    : found;
+  const uses = credit ? await usesOf(ctx, kind.uses, headers) : ok([]);
+  return uses.ok
+    ? ok({ lines: lines.value, taxes: taxes.value, uses: uses.value })
+    : uses;
 }
 
 /** What was read for one document, without the rest of the page. */
-function ownOf({ key }: Header, { lines, taxes, used }: Rest): Rest {
+function ownOf({ key }: Header, { lines, taxes, uses }: Rest): Rest {
   const own = lines.filter(line => line.document === key);
   const keys = new Set(own.map(line => line.key));
   return {
     lines: own,
     taxes: taxes.filter(({ line }) => keys.has(line)),
-    used: used.filter(({ credit }) => credit === key),
+    uses: uses.filter(({ by }) => by === key),
   };
 }
 
 /** Maps one document of a page. */
 const mapWith =
   <R>(rest: Rest, role: Role, schema: z.ZodType<R>) =>
-  (header: Header, currencyText: string): Mapped<R> => {
-    const currency = CurrencyCode.safeParse(currencyText).data;
-    return currency === undefined
+  (header: Header, currency: CurrencyCode | undefined): Mapped<R> =>
+    currency === undefined
       ? undefined
       : schema.safeParse(
           documentFrom({ header, currency, ...ownOf(header, rest) }, role),
         ).data;
-  };
 
 const completeWith =
   <R>(

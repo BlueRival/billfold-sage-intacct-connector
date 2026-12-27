@@ -2,11 +2,11 @@
 // adjustment has no due date. The pages this was written from are in map/document.ts.
 
 import { CreditNote, Invoice } from '@billfold/server';
-import { RECEIVABLES } from './detail';
 import { DIMENSIONS, META, documentsOf } from './document';
 import type { Kind } from './document';
 import { Header, Line, TaxEntry } from './map/document';
 import { namedSource } from './named';
+import { receivableUses } from './use';
 
 const INVOICE: Kind = {
   header: namedSource(
@@ -53,8 +53,10 @@ const INVOICE: Kind = {
   ),
   taxOf: 'invoiceLine.key',
   total: 'totalTxnAmount',
-  ledger: RECEIVABLES,
-  creditOf: 'negativeInvoice.key',
+  uses: receivableUses(
+    'negativeInvoice.key',
+    'txnCurrency.negativeInvoiceAmount',
+  ),
   role: { contact: 'customer', tax: 'sales', name: 'invoice' },
 };
 
@@ -106,8 +108,7 @@ const CUSTOMER_ADJUSTMENT: Kind = {
   ),
   taxOf: 'adjustmentLine.key',
   total: 'txnCurrency.totalEntered',
-  ledger: RECEIVABLES,
-  creditOf: 'arAdjustment.key',
+  uses: receivableUses('arAdjustment.key', 'txnCurrency.adjustmentAmount'),
   role: { contact: 'customer', tax: 'sales', name: 'adjustment' },
 };
 

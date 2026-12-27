@@ -3,39 +3,40 @@
 // https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi (Accounts receivable and Accounts
 // payable, Payment details, read 2026-12-27) and from "Owning (parent) objects" in
 // https://developer.sage.com/intacct/docs/1/sage-intacct-rest-api/api-essentials/query-service: a query
-// for details can ask for the state of their payment. A payment that is a draft or was reversed uses
-// nothing.
+// for details can ask for the state of their payment. A payment that is not made yet or was taken back
+// uses nothing.
 
 import { ok } from '@billfold/server/connector';
 import type { CallContext, Result } from '@billfold/server/connector';
 import { z } from 'zod';
-import type { Used } from './map/document';
+import type { Use } from './map/use';
 import { namedSource } from './named';
 import { allOf } from './reads';
-import type { Filter, Source } from './reads';
+import type { Source } from './reads';
 
 const Text = z.string().optional();
 const Detail = z.object({
   key: z.string(),
   state: Text,
-  date: Text,
+  date: z.string(),
   document: Text,
   adjustment: Text,
-  creditAdjustment: Text,
-  creditDocument: Text,
-  adjustmentAmount: Text,
-  documentAmount: Text,
+  by: Text,
+  amount: Text,
 });
 type Detail = z.infer<typeof Detail>;
 
-/** Where the details of receivables or of payables are, and how their documents are named. */
-export interface Ledger {
+/** The details in which one kind of record, such as payments or advances, was used. */
+export interface Uses {
   readonly source: Source<Detail>;
+  /** The field that holds the key of the record that was used. */
+  readonly by: string;
   /** What the id of an invoice or a bill starts with. */
   readonly document: string;
 }
 
-export const RECEIVABLES: Ledger = {
+/** The uses of a kind of receivables record: the field with its key and the field with the amount. */
+export const receivableUses = (by: string, amount: string): Uses => ({
   source: namedSource(
     { object: 'accounts-receivable/payment-detail', type: 'payment_detail' },
     {
@@ -44,15 +45,14 @@ export const RECEIVABLES: Ledger = {
       date: 'paymentDate',
       document: 'arInvoice.key',
       adjustment: 'positiveAdjustment.key',
-      creditAdjustment: 'arAdjustment.key',
-      creditDocument: 'negativeInvoice.key',
-      adjustmentAmount: 'txnCurrency.adjustmentAmount',
-      documentAmount: 'txnCurrency.negativeInvoiceAmount',
+      by,
+      amount,
     },
     Detail,
   ),
+  by,
   document: 'invoice',
-};
+});
 
 const NOT_IN_EFFECT: readonly (string | undefined)[] = [
   'draft',
@@ -63,37 +63,35 @@ const NOT_IN_EFFECT: readonly (string | undefined)[] = [
 /** The document that a detail pays: an invoice or a bill, else an adjustment that raised what is owed. */
 function paidId(
   { document, adjustment }: Detail,
-  ledger: Ledger,
+  name: string,
 ): string | undefined {
   if (document !== undefined) {
-    return `${ledger.document}:${document}`;
+    return `${name}:${document}`;
   }
   return adjustment === undefined ? undefined : `adjustment:${adjustment}`;
 }
 
-function usedFrom(detail: Detail, ledger: Ledger): readonly Used[] {
-  const { state, date, creditAdjustment, creditDocument } = detail;
-  const documentId = paidId(detail, ledger);
-  const [credit, amount] =
-    creditAdjustment === undefined
-      ? [creditDocument, detail.documentAmount]
-      : [creditAdjustment, detail.adjustmentAmount];
-  return credit === undefined ||
+function useFrom(detail: Detail, name: string): readonly Use[] {
+  const { state, date, by, amount } = detail;
+  const documentId = paidId(detail, name);
+  return by === undefined ||
     amount === undefined ||
     documentId === undefined ||
     NOT_IN_EFFECT.includes(state)
     ? []
-    : [{ credit, amount, date, documentId }];
+    : [{ by, amount, date, documentId }];
 }
 
-/** Everything that the credits which pass the filters were used for. */
+/** Everything that the records with these keys were used for. */
 export async function usesOf(
   ctx: CallContext,
-  ledger: Ledger,
-  filters: readonly Filter[],
-): Promise<Result<readonly Used[]>> {
-  const details = await allOf(ctx, ledger.source, filters);
+  { source, by, document }: Uses,
+  records: readonly { readonly key: string }[],
+): Promise<Result<readonly Use[]>> {
+  const details = await allOf(ctx, source, [
+    { $in: { [by]: records.map(({ key }) => key) } },
+  ]);
   return details.ok
-    ? ok(details.value.flatMap(detail => usedFrom(detail, ledger)))
+    ? ok(details.value.flatMap(detail => useFrom(detail, document)))
     : details;
 }

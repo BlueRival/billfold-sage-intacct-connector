@@ -9,7 +9,9 @@ import { accounts } from './account';
 import {
   ACCOUNT,
   CONTACT,
+  CREDIT,
   ITEM,
+  OWED,
   TAX_RATE,
   TRACKING_CATEGORY,
   TRACKING_OPTION,
@@ -18,6 +20,7 @@ import { classify } from './classify';
 import { company } from './company';
 import { contacts } from './contact';
 import { items } from './item';
+import { creditNotes, invoices } from './receivable';
 import { taxRates } from './tax';
 import { trackingCategories, trackingOptions } from './tracking';
 
@@ -32,6 +35,8 @@ const CAPABILITIES: Adapter['capabilities'] = {
     tax_rate: TAX_RATE,
     tracking_category: TRACKING_CATEGORY,
     tracking_option: TRACKING_OPTION,
+    invoice: OWED,
+    credit_note: CREDIT,
   },
   reports: {},
 };
@@ -53,5 +58,7 @@ export const adapterOf = (): Adapter => ({
     tax_rate: taxRates,
     tracking_category: trackingCategories,
     tracking_option: trackingOptions,
+    invoice: invoices,
+    credit_note: creditNotes,
   },
 });

@@ -1,0 +1,119 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "list",
+  "cursorFromRequest": true,
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "288",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "adjustmentNumber": "ADJ-1",
+            "customer.key": "1",
+            "createdDate": "2026-01-09",
+            "state": "posted",
+            "txnCurrency.currency": "USD",
+            "exchangeRate.rate": "1",
+            "documentNumber": "INV-7",
+            "description": "Late delivery",
+            "txnCurrency.totalEntered": "-150.00",
+            "txnCurrency.totalDue": "-100.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "2686",
+            "dimensions.item.key": "5",
+            "dimensions.department.key": "28",
+            "dimensions.location.key": null,
+            "dimensions.class.key": null,
+            "dimensions.project.key": null,
+            "arAdjustment.key": "288",
+            "glAccount.key": "254",
+            "txnCurrency.amount": "-125.00",
+            "memo": "Late delivery"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "2688",
+            "adjustmentLine.key": "2686",
+            "orderEntryTaxDetail.key": "20",
+            "txnTaxAmount": "-25.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "94",
+          "arPayment.state": "complete",
+          "paymentDate": "2026-01-10",
+          "arInvoice.key": "292",
+          "positiveAdjustment.key": null,
+          "arAdjustment.key": "288",
+          "negativeInvoice.key": null,
+          "txnCurrency.adjustmentAmount": "50.00",
+          "txnCurrency.negativeInvoiceAmount": null
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

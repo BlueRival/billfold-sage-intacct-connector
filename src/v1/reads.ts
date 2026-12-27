@@ -137,7 +137,9 @@ export const activeOnly = ({
 /** An object, and how its records become unified ones. */
 export interface Target<V, R> {
   readonly source: Source<V>;
-  /** The filters of a list, apart from the time of the last change. */
+  /** What every record has to pass, in a list and in a read by key. */
+  readonly only?: readonly Filter[];
+  /** The other filters of a list, apart from the time of the last change. */
   readonly filtersOf: (query: ListQuery) => readonly Filter[];
   /** Maps records, with whatever else has to be read for them. */
   readonly complete: (
@@ -166,6 +168,7 @@ const PAGE = 100;
 /** An object as a part of a list. */
 export const partOf = <V, R>({
   source,
+  only = [],
   filtersOf,
   complete,
 }: Target<V, R>): Part<R> => ({
@@ -173,7 +176,7 @@ export const partOf = <V, R>({
     const page = await pageOf(ctx, source, {
       start,
       size: query.pageSize ?? PAGE,
-      filters: [...filtersOf(query), ...sinceFilters(query)],
+      filters: [...only, ...filtersOf(query), ...sinceFilters(query)],
     });
     if (!page.ok) {
       return page;
@@ -208,7 +211,9 @@ function nextOf(
   return part < parts ? { ...FIRST, part } : undefined;
 }
 
-type Reads<R> = Required<Pick<ObjectHandler<R, never, never>, 'list' | 'get'>>;
+export type Reads<R> = Required<
+  Pick<ObjectHandler<R, never, never>, 'list' | 'get'>
+>;
 
 /** The list of one object, or of several after each other. */
 export const listOf =
@@ -241,7 +246,7 @@ const KEY = /^[1-9][0-9]*$/;
 
 /** The read of one object by key. It is a query too, so it has the same fields as a list. */
 export const getOf =
-  <V, R>({ source, complete }: Target<V, R>) =>
+  <V, R>({ source, only = [], complete }: Target<V, R>) =>
   async (ctx: CallContext, key: string): Promise<Result<R>> => {
     if (!KEY.test(key)) {
       return err(createError('not_found'));
@@ -249,7 +254,7 @@ export const getOf =
     const page = await pageOf(ctx, source, {
       start: 1,
       size: 1,
-      filters: [{ $eq: { key } }],
+      filters: [{ $eq: { key } }, ...only],
     });
     const found = page.ok ? await complete(ctx, page.value.records) : page;
     const records = found.ok ? mapped(found.value) : found;

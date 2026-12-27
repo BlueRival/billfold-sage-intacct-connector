@@ -143,3 +143,59 @@ export const TRACKING_OPTION = {
     ['version'],
   ),
 } as const;
+
+const DOCUMENT = [
+  'id',
+  'createdAt',
+  'updatedAt',
+  'number',
+  'contactId',
+  'issueDate',
+  'status',
+  'currency',
+  'exchangeRate',
+  'taxMode',
+  'reference',
+  'memo',
+  'lines',
+  'lines.id',
+  'lines.description',
+  'lines.itemId',
+  'lines.accountId',
+  'lines.amount',
+  'lines.taxRateId',
+  'lines.taxAmount',
+  'lines.tracking',
+  'lines.tracking.categoryId',
+  'lines.tracking.optionId',
+  'subtotal',
+  'taxTotal',
+  'total',
+  'balance',
+] as const;
+// A line of receivables or payables has an amount, and no quantity or price.
+const NOT_IN_DOCUMENT = [
+  'version',
+  'lines.quantity',
+  'lines.unitPrice',
+  'lines.discountPercent',
+] as const;
+
+export const OWED = {
+  ...READS,
+  fields: readOnly([...DOCUMENT, 'dueDate'], NOT_IN_DOCUMENT),
+} as const;
+
+export const CREDIT = {
+  ...READS,
+  fields: readOnly(
+    [
+      ...DOCUMENT,
+      'allocations',
+      'allocations.documentId',
+      'allocations.amount',
+      'allocations.date',
+    ],
+    NOT_IN_DOCUMENT,
+  ),
+} as const;

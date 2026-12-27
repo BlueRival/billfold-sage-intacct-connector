@@ -1,0 +1,123 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "list",
+  "input": {
+    "cursor": "eyJjb25uZWN0b3JJZCI6InNhZ2UtaW50YWNjdCIsImFkYXB0ZXJJZCI6InYxIiwiY3Vyc29yIjoiZXlKMklqb3hMQ0p3WVhKMElqb3hMQ0p6ZEdGeWRDSTZNWDAifQ"
+  },
+  "before": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "293",
+            "audit.createdDateTime": "2026-01-02T09:30:00Z",
+            "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+            "invoiceNumber": "INV-7",
+            "customer.key": "1",
+            "invoiceDate": "2026-01-02",
+            "dueDate": "2026-02-01",
+            "state": "paid",
+            "currency.txnCurrency": "USD",
+            "currency.exchangeRate.rate": 1,
+            "referenceNumber": "PO-9",
+            "description": "January order",
+            "totalTxnAmount": "-440.00",
+            "totalTxnAmountDue": "0.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "2702",
+            "dimensions.item.key": "5",
+            "dimensions.department.key": "28",
+            "dimensions.location.key": null,
+            "dimensions.class.key": null,
+            "dimensions.project.key": null,
+            "invoice.key": "293",
+            "glAccount.key": "254",
+            "txnAmount": "-400.00",
+            "memo": "Bread",
+            "isSubtotal": null
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "ia::result": [
+          {
+            "key": "2704",
+            "invoiceLine.key": "2702",
+            "orderEntryTaxDetail.key": "20",
+            "txnTaxAmount": "-40.00"
+          }
+        ],
+        "ia::meta": {
+          "totalCount": 1,
+          "start": 1,
+          "pageSize": 100,
+          "next": null,
+          "previous": null
+        }
+      }
+    }
+  ],
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "94",
+          "arPayment.state": "complete",
+          "paymentDate": "2026-01-10",
+          "arInvoice.key": "292",
+          "positiveAdjustment.key": null,
+          "arAdjustment.key": null,
+          "negativeInvoice.key": "293",
+          "txnCurrency.adjustmentAmount": null,
+          "txnCurrency.negativeInvoiceAmount": "440.00"
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

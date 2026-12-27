@@ -13,6 +13,10 @@ to get it as text.
   records of every entity are read from the top level.
 - A sign-in is for one company. Its id is the `cny_id` of the token, and its name is `company`.
 - The lowest tier allows an application 6 open calls in a company. The connector uses 4.
+- An invoice and an adjustment are both documents that a customer owes, or credits when their total is below zero. The id says
+  which object a document comes from: `invoice:<key>` or `adjustment:<key>`.
+- The tax of a document is its total less its lines, since the API gives no total of the tax.
+- What a credit was used for comes from the payment details, without those of a draft or reversed payment.
 - Reports are computed by core from ledger lines.
 
 ## Not settled: each needs a real company
@@ -25,3 +29,11 @@ to get it as text.
 4. How a deleted record can be found.
 5. Whether the key of an answer is always a text of digits.
 6. Which accounts of a company have a category.
+7. Whether a query for payment details can give the state of the payment (`arPayment.state`). The manual says that a query for
+   an owned object can give the fields of its owner.
+8. Whether a list of lines also holds the lines that the system makes for tax. The connector leaves them out when they say
+   that they are tax (`isSubtotal`). A line of an adjustment does not say it: `isTax` is described as "whether the line item
+   amount includes taxes".
+9. Whether the total of an invoice includes the retainage of a construction company.
+10. How many keys an `$in` filter takes.
+11. Whether a document of a company with one currency names its currency. When it does not, the one of the company is used.

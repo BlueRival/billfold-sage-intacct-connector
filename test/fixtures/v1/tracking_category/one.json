@@ -1,0 +1,27 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "get",
+  "id": "department",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "dimensionName": "DEPARTMENT",
+          "dimensionLabel": "Department",
+          "termName": "Team",
+          "isUserDefinedDimension": false,
+          "isEnabledInGL": true,
+          "dimensionEndpoint": "/objects/company-config/department",
+          "dimensionKey": 5002
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1
+      }
+    }
+  }
+}

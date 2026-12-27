@@ -5,8 +5,7 @@
 // key and the name of the contacts to bill and to ship to.
 
 import type { Contact } from '@billfold/server';
-import { createError, err, ok } from '@billfold/server/connector';
-import type { CallContext } from '@billfold/server/connector';
+import { ok } from '@billfold/server/connector';
 import type { z } from 'zod';
 import {
   Customer,
@@ -18,7 +17,7 @@ import {
   vendorParty,
 } from './map/contact';
 import type { Party } from './map/contact';
-import { activeOnly, allOf, getOf, listOf, partOf } from './reads';
+import { activeOnly, allOf, getOf, listOf, namedGet, partOf } from './reads';
 import type { Source, Target } from './reads';
 
 const PEOPLE: Source<Person> = {
@@ -67,18 +66,12 @@ const VENDORS: Target<z.infer<typeof Vendor>, Contact> = {
   complete: withPeople(vendorParty),
 };
 
-const GETS = new Map([
-  ['customer', getOf(CUSTOMERS)],
-  ['vendor', getOf(VENDORS)],
-]);
-
 export const contacts = {
   list: listOf([partOf(CUSTOMERS), partOf(VENDORS)]),
-  get: async (ctx: CallContext, id: string) => {
-    const [role = '', key = '', ...rest] = id.split(':');
-    const get = rest.length === 0 ? GETS.get(role) : undefined;
-    return get === undefined
-      ? err(createError('not_found'))
-      : await get(ctx, key);
-  },
+  get: namedGet(
+    new Map([
+      ['customer', getOf(CUSTOMERS)],
+      ['vendor', getOf(VENDORS)],
+    ]),
+  ),
 };

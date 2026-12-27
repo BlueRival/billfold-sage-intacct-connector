@@ -1,0 +1,34 @@
+{
+  "source": "https://developer.sage.com/intacct/apis/intacct/1/intacct-openapi",
+  "operation": "list",
+  "cursorFromRequest": true,
+  "input": {
+    "cursor": "eyJjb25uZWN0b3JJZCI6InNhZ2UtaW50YWNjdCIsImFkYXB0ZXJJZCI6InYxIiwiY3Vyc29yIjoiZXlKMklqb3hMQ0p3WVhKMElqb3lMQ0p6ZEdGeWRDSTZNWDAifQ"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ia::result": [
+        {
+          "key": "42",
+          "audit.createdDateTime": "2026-01-02T09:30:00Z",
+          "audit.modifiedDateTime": "2026-01-03T10:00:00Z",
+          "id": "RET",
+          "name": "Retail",
+          "status": "active",
+          "parent.key": null
+        }
+      ],
+      "ia::meta": {
+        "totalCount": 1,
+        "start": 1,
+        "pageSize": 100,
+        "next": null,
+        "previous": null
+      }
+    }
+  }
+}

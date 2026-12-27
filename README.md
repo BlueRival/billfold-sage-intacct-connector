@@ -25,7 +25,7 @@ real company. It is released once it has passed the client suite of Billfold the
 
 ## Known gaps
 
-- Nothing is written yet, and invoices, bills, payments, credit notes, journal entries, tax rates, ledger lines and reports
+- Nothing is written yet, and invoices, bills, payments, credit notes, journal entries, ledger lines and reports
   are not read yet.
 - One sign-in reaches one company, at its top level. The records of every entity of the company are read together.
 - Contacts are the customers and the vendors, each as a contact of its own. A customer or vendor that takes no new

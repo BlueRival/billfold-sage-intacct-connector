@@ -101,3 +101,45 @@ export const CONTACT = {
     ['version'],
   ),
 } as const;
+
+export const TAX_RATE = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'status',
+      'name',
+      'ratePercent',
+      'appliesTo',
+      'createdAt',
+      'updatedAt',
+    ],
+    ['version', 'code'],
+  ),
+} as const;
+
+export const TRACKING_CATEGORY = {
+  ...READS,
+  // A dimension has no time.
+  modifiedSince: 'none',
+  fields: readOnly(
+    ['id', 'status', 'name', 'kind'],
+    ['version', 'createdAt', 'updatedAt'],
+  ),
+} as const;
+
+export const TRACKING_OPTION = {
+  ...READS,
+  fields: readOnly(
+    [
+      'id',
+      'status',
+      'categoryId',
+      'name',
+      'parentId',
+      'createdAt',
+      'updatedAt',
+    ],
+    ['version'],
+  ),
+} as const;

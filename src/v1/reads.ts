@@ -260,6 +260,29 @@ export const getOf =
     return record === undefined ? err(createError('not_found')) : ok(record);
   };
 
+type Get<R> = (ctx: CallContext, id: string) => Promise<Result<R>>;
+
+/** Reads by an id that names its object, such as `vendor:51`. */
+export function namedGet<R>(gets: ReadonlyMap<string, Get<R>>): Get<R> {
+  return async (ctx, id) => {
+    const [name = '', key = '', ...rest] = id.split(':');
+    const get = rest.length === 0 ? gets.get(name) : undefined;
+    return get === undefined
+      ? err(createError('not_found'))
+      : await get(ctx, key);
+  };
+}
+
+/** The list and the read of records of several objects of one form. An id is `<name>:<key>`. */
+export const namedReads = <V, R>(
+  targets: readonly (readonly [string, Target<V, R>])[],
+): Reads<R> => ({
+  list: listOf(targets.map(([, target]) => partOf(target))),
+  get: namedGet(
+    new Map(targets.map(([name, target]) => [name, getOf(target)])),
+  ),
+});
+
 /** The list and the read by key of one object. */
 export const readsOf = <V, R>(target: Target<V, R>): Reads<R> => ({
   list: listOf([partOf(target)]),

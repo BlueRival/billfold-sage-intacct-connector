@@ -112,4 +112,6 @@ Report a vulnerability privately as described in
 
 ## License
 
-MIT. See [LICENSE](https://github.com/BlueRival/billfold-sage-intacct-connector/blob/main/LICENSE).
+Apache License 2.0. If you need a different license, write to oss@bluerival.com and we will discuss the details.
+
+See [LICENSE](https://github.com/BlueRival/billfold-sage-intacct-connector/blob/main/LICENSE) and [NOTICE](https://github.com/BlueRival/billfold-sage-intacct-connector/blob/main/NOTICE).
